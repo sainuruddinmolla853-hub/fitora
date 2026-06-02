@@ -1,0 +1,66 @@
+{
+  "C:\\Users\\sainu\\fitora\\eslint.config.mjs": {
+    "mtime": 1776397888.7485592,
+    "hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "C:\\Users\\sainu\\fitora\\next-env.d.ts": {
+    "mtime": 1776832782.487913,
+    "hash": "d0f8375ae1199dc7acd3977fc33b78b8"
+  },
+  "C:\\Users\\sainu\\fitora\\next.config.ts": {
+    "mtime": 1776397888.8174808,
+    "hash": "9b77af189a21a7a64e4bd7a426f64176"
+  },
+  "C:\\Users\\sainu\\fitora\\postcss.config.mjs": {
+    "mtime": 1776397888.765118,
+    "hash": "239f3ebf717465dc636818a1a619398d"
+  },
+  "C:\\Users\\sainu\\fitora\\app\\layout.tsx": {
+    "mtime": 1776828591.2481248,
+    "hash": "5e0e36e271fefb4e4b1b21a889dd19d7"
+  },
+  "C:\\Users\\sainu\\fitora\\app\\page.tsx": {
+    "mtime": 1777795037.439053,
+    "hash": "59efd3a44a2e278364dba42498751d31"
+  },
+  "C:\\Users\\sainu\\fitora\\app\\tryon\\page.tsx": {
+    "mtime": 1777821585.97736,
+    "hash": "81051bcc2cf1bedf378224b0a93e2877"
+  },
+  "C:\\Users\\sainu\\fitora\\AGENTS.md": {
+    "mtime": 1776398020.8592658,
+    "hash": "9e09241799026ac05be315a2f0b50055"
+  },
+  "C:\\Users\\sainu\\fitora\\CLAUDE.md": {
+    "mtime": 1776398020.8592658,
+    "hash": "5c27369b226fcf2be8a6cfe52224e767"
+  },
+  "C:\\Users\\sainu\\fitora\\GEMINI.md": {
+    "mtime": 1777823252.2334712,
+    "hash": "7c7190872ba64295cc1846446d2f45aa"
+  },
+  "C:\\Users\\sainu\\fitora\\README.md": {
+    "mtime": 1776397888.7295117,
+    "hash": "f15aaa42d5d299d091b1171097ea56ad"
+  },
+  "C:\\Users\\sainu\\fitora\\public\\file.svg": {
+    "mtime": 1776397888.7701178,
+    "hash": "d09f95206c3fa0bb9bd9fefabfd0ea71"
+  },
+  "C:\\Users\\sainu\\fitora\\public\\globe.svg": {
+    "mtime": 1776397888.777138,
+    "hash": "2aaafa6a49b6563925fe440891e32717"
+  },
+  "C:\\Users\\sainu\\fitora\\public\\next.svg": {
+    "mtime": 1776397888.785138,
+    "hash": "8e061864f388b47f33a1c3780831193e"
+  },
+  "C:\\Users\\sainu\\fitora\\public\\vercel.svg": {
+    "mtime": 1776397888.7928414,
+    "hash": "c0af2f507b369b085b35ef4bbe3bcf1e"
+  },
+  "C:\\Users\\sainu\\fitora\\public\\window.svg": {
+    "mtime": 1776397888.7988415,
+    "hash": "a2760511c65806022ad20adf74370ff3"
+  }
+}
