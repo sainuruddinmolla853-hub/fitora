@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { login } from '../auth/actions'
-
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-stone-50 dark:bg-stone-950 p-4">
@@ -51,7 +50,7 @@ export default function LoginPage() {
               type="submit"
               className="group relative flex w-full justify-center rounded-md border border-transparent bg-stone-900 dark:bg-stone-100 py-2.5 px-4 text-sm font-medium text-white dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-900 focus:ring-offset-2 transition-colors duration-200"
             >
-              Sign in
+              Log in
             </button>
           </div>
         </form>
