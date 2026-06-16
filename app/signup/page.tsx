@@ -1,7 +1,14 @@
 import Link from 'next/link'
 import { signup } from '../auth/actions'
 
-export default function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>
+}) {
+  const { error: errorCode } = await searchParams
+  const errorMessage = errorCode ?? null
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-stone-50 dark:bg-stone-950 p-4">
       <div className="w-full max-w-md space-y-8 bg-white dark:bg-stone-900 p-8 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-800">
@@ -14,7 +21,14 @@ export default function SignupPage() {
           </p>
         </div>
 
+        {errorMessage ? (
+          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+            {errorMessage}
+          </p>
+        ) : null}
+
         <form className="mt-8 space-y-6" action={signup}>
+          <input type="hidden" name="authPath" value="/signup" />
           <div className="space-y-4 rounded-md shadow-sm">
             <div>
               <label htmlFor="fullName" className="block text-sm font-medium text-stone-700 dark:text-stone-300">

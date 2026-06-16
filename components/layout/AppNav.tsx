@@ -13,10 +13,10 @@ const PUBLIC_LINKS = [
 
 const APP_LINKS = [
   { href: '/dashboard', label: 'Dashboard' },
-  { href: '/tryon', label: 'Try-On' },
-  { href: '/stylist', label: 'AI Stylist' },
-  { href: '/customer', label: 'Customer' },
-  { href: '/seller', label: 'Seller' },
+  { href: '/wardrobe', label: 'Wardrobe' },
+  { href: '/tryon', label: 'Try-On Studio' },
+  { href: '/aura', label: 'Aura' },
+  { href: '/profile', label: 'Profile' },
 ]
 
 export default function AppNav() {
@@ -25,8 +25,11 @@ export default function AppNav() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const stored = localStorage.getItem('fitora_theme')
-    setTheme(stored === 'light' ? 'light' : 'dark')
+    const frame = window.requestAnimationFrame(() => {
+      const stored = localStorage.getItem('fitora_theme')
+      setTheme(stored === 'light' ? 'light' : 'dark')
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [])
 
   useEffect(() => {
@@ -93,10 +96,10 @@ export default function AppNav() {
         {/* Right side */}
         <div className="flex items-center gap-2">
           <Link
-            href="/auth"
+            href="/login"
             className={`hidden h-9 items-center justify-center rounded-full border px-4 text-xs font-medium transition md:flex ${ghost} ${
               theme === 'dark' ? 'border-white/20 text-slate-200' : 'border-slate-300 text-slate-700'
-            } ${isActive('/auth') ? 'text-[#CA8A04]' : ''}`}
+            } ${isActive('/login') || isActive('/signup') ? 'text-[#CA8A04]' : ''}`}
           >
             Signup / Login
           </Link>
@@ -148,10 +151,10 @@ export default function AppNav() {
             </Link>
           ))}
           <Link
-            href="/auth"
+            href="/login"
             onClick={() => setMenuOpen(false)}
             className={`block rounded-lg px-3.5 py-2 text-sm transition ${ghost} ${
-              isActive('/auth') ? activeLink : inactiveLink
+              isActive('/login') || isActive('/signup') ? activeLink : inactiveLink
             }`}
           >
             Signup / Login

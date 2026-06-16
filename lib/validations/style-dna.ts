@@ -8,24 +8,27 @@ import { z } from 'zod'
  * SCALABILITY: By enforcing enums, we guarantee consistent data clustering for ML models later.
  */
 export const StyleDNASchema = z.object({
-  style_archetype: z.enum([
-    'minimalist', 'edgy', 'classic', 'bohemian', 'preppy', 'streetwear', 'formal', 'eclectic'
-  ], { message: "Please select a style archetype." }),
+  // Physical
+  height: z.enum(['short', 'average', 'tall']),
+  weight: z.enum(['underweight', 'balanced', 'heavy']),
+  body_shape: z.string(), // We'll validate specific shapes in the UI
+  skin_tone: z.enum(['cool', 'warm', 'neutral']),
+
+  // Lifestyle & Economic
+  lifestyle: z.string(),
+  budget: z.enum(['low', 'medium', 'premium', 'luxury']),
+
+  // Psychological
+  personality: z.enum(['introvert', 'extrovert', 'ambivert']),
+  confidence_level: z.number().min(0).max(100),
+  fashion_goals: z.array(z.string()).min(1, "Please select at least one goal."),
+
+  // Style Preferences
+  style_archetype: z.string(),
+  fit_preference: z.enum(['slim', 'regular', 'oversized', 'tailored', 'relaxed']),
+  fashion_risk_score: z.number().min(0).max(100).default(50),
+  modesty_level: z.number().min(1).max(5).default(3),
   
-  fit_preference: z.enum([
-    'slim', 'regular', 'oversized', 'tailored', 'relaxed'
-  ], { message: "Please select a fit preference." }),
-  
-  fashion_risk_score: z.number()
-    .min(0, "Score must be at least 0")
-    .max(100, "Score cannot exceed 100")
-    .default(50),
-    
-  modesty_level: z.number()
-    .min(1, "Level must be at least 1")
-    .max(5, "Level cannot exceed 5")
-    .default(3),
-    
   climate_preference: z.array(z.enum(['warm', 'humid', 'temperate', 'cold']))
     .min(1, "Please select at least one climate condition.")
 })

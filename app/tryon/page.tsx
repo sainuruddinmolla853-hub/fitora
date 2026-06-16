@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import AppNav from "@/components/layout/AppNav";
 
 type Product = {
   id: number;
@@ -90,32 +91,20 @@ export default function TryOnPage() {
     <div className="relative min-h-screen overflow-hidden text-white">
       <div className="ambient-bg -z-10" />
 
-      <nav className="sticky top-0 z-30 pt-4">
-        <div className="section-shell h-20 flex items-center justify-between rounded-2xl border border-white/15 backdrop-blur-xl bg-black/35 px-6">
-          <h1 className="text-lg sm:text-xl tracking-[0.22em] font-semibold">FITORA</h1>
-          <div className="flex items-center gap-3 sm:gap-4 text-sm">
-            <Link className="ghost-button px-4 py-2" href="/">
-              Home
-            </Link>
-            <button
-              className="glass-button px-4 py-2"
-              onClick={() => {
-                const chooser = document.getElementById("photo-upload") as HTMLInputElement | null;
-                chooser?.click();
-              }}
-            >
-              Upload Photo
-            </button>
-          </div>
-        </div>
-      </nav>
+      <AppNav />
 
       <div className="section-shell py-12 md:py-16">
+        <Link href="/wardrobe" className="inline-flex items-center gap-2 mb-8 text-sm text-white/70 hover:text-white transition">
+          &larr; Back to Wardrobe
+        </Link>
         <div className="mb-12">
-          <p className="eyebrow mb-4">Virtual Studio</p>
-          <h1 className="display-title max-w-3xl">Your Virtual Mirror</h1>
+          <p className="eyebrow mb-4">FITORA Style Flow</p>
+          <h1 className="display-title max-w-3xl">Try-On Studio</h1>
           <p className="text-muted mt-4 max-w-2xl text-base sm:text-lg">
-            Upload your photo, select your look, and preview a premium try-on journey in seconds.
+            Preview and style your wardrobe pieces as FITORA’s try-on system evolves. Your try-on studio is ready.
+          </p>
+          <p className="text-white/50 text-sm mt-2 max-w-2xl">
+            Full visual try-on will connect here after wardrobe intelligence is stable.
           </p>
         </div>
 
@@ -223,17 +212,12 @@ export default function TryOnPage() {
 
               <motion.div
                 whileHover={{ scale: 1.01 }}
-                className="rounded-2xl border border-white/15 bg-white/5 p-4"
+                className="rounded-2xl border border-white/15 bg-white/5 p-4 flex flex-col items-center justify-center text-center h-full min-h-[300px]"
               >
-                <p className="text-center mb-3 text-muted">After (Wearing {selectedProductName})</p>
-                <Image
-                  src={image}
-                  alt={`Preview wearing ${selectedProductName}`}
-                  width={1200}
-                  height={1600}
-                  className="rounded-xl w-full h-auto opacity-85"
-                  unoptimized
-                />
+                <p className="text-muted mb-4 font-medium">After (Wearing {selectedProductName})</p>
+                <p className="text-white/50 text-sm max-w-[80%]">
+                  Generated look will appear here once try-on inference is connected.
+                </p>
               </motion.div>
             </div>
           </motion.div>

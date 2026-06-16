@@ -32,8 +32,15 @@ export function WardrobeUploadForm() {
             name="file" 
             accept="image/*"
             required
+            aria-label="Upload garment image"
+            title="Upload garment image"
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             disabled={isUploading}
+            onChange={(e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                e.currentTarget.form?.requestSubmit()
+              }
+            }}
           />
           
           <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">

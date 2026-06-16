@@ -80,6 +80,7 @@ export interface Database {
           style_preferences: Json | null
           color_preferences: Json | null
           is_onboarded: boolean | null
+          onboarding_step: string | null
           plan: string | null
           created_at: string | null
           updated_at: string | null
@@ -96,6 +97,7 @@ export interface Database {
           style_preferences?: Json | null
           color_preferences?: Json | null
           is_onboarded?: boolean | null
+          onboarding_step?: string | null
           plan?: string | null
           created_at?: string | null
           updated_at?: string | null
@@ -112,6 +114,7 @@ export interface Database {
           style_preferences?: Json | null
           color_preferences?: Json | null
           is_onboarded?: boolean | null
+          onboarding_step?: string | null
           plan?: string | null
           created_at?: string | null
           updated_at?: string | null
@@ -178,19 +181,27 @@ export interface Database {
           id: string
           user_id: string
           schema_version: string
-          generated_by: string | null
-          generated_by_model: string | null
-          generation_session_id: string | null
-          style_archetype: string | null
+          height: string | null
+          weight: string | null
+          body_shape: string | null
+          skin_tone: string | null
+          lifestyle: string | null
+          budget: string | null
+          personality: string | null
+          fashion_goals: string[] | null
+          style_archetype_primary: string | null
           fit_preference: string | null
           fashion_risk_score: number | null
           modesty_level: number | null
           climate_preference: string[] | null
-          personality_vector: Json | null
-          color_affinity: Json | null
-          occasion_bias: Json | null
-          brand_affinity: Json | null
-          body_type_analysis: Json | null
+          visual_dna_score: number | null
+          confidence_dna_score: number | null
+          wardrobe_dna_score: number | null
+          consistency_dna_score: number | null
+          growth_potential_score: number | null
+          master_dna_score: number | null
+          color_dna: Json | null
+          fit_dna: Json | null
           created_at: string | null
           updated_at: string | null
         }
@@ -198,19 +209,27 @@ export interface Database {
           id?: string
           user_id: string
           schema_version?: string
-          generated_by?: string | null
-          generated_by_model?: string | null
-          generation_session_id?: string | null
-          style_archetype?: string | null
+          height?: string | null
+          weight?: string | null
+          body_shape?: string | null
+          skin_tone?: string | null
+          lifestyle?: string | null
+          budget?: string | null
+          personality?: string | null
+          fashion_goals?: string[] | null
+          style_archetype_primary?: string | null
           fit_preference?: string | null
           fashion_risk_score?: number | null
           modesty_level?: number | null
           climate_preference?: string[] | null
-          personality_vector?: Json | null
-          color_affinity?: Json | null
-          occasion_bias?: Json | null
-          brand_affinity?: Json | null
-          body_type_analysis?: Json | null
+          visual_dna_score?: number | null
+          confidence_dna_score?: number | null
+          wardrobe_dna_score?: number | null
+          consistency_dna_score?: number | null
+          growth_potential_score?: number | null
+          master_dna_score?: number | null
+          color_dna?: Json | null
+          fit_dna?: Json | null
           created_at?: string | null
           updated_at?: string | null
         }
@@ -218,19 +237,27 @@ export interface Database {
           id?: string
           user_id?: string
           schema_version?: string
-          generated_by?: string | null
-          generated_by_model?: string | null
-          generation_session_id?: string | null
-          style_archetype?: string | null
+          height?: string | null
+          weight?: string | null
+          body_shape?: string | null
+          skin_tone?: string | null
+          lifestyle?: string | null
+          budget?: string | null
+          personality?: string | null
+          fashion_goals?: string[] | null
+          style_archetype_primary?: string | null
           fit_preference?: string | null
           fashion_risk_score?: number | null
           modesty_level?: number | null
           climate_preference?: string[] | null
-          personality_vector?: Json | null
-          color_affinity?: Json | null
-          occasion_bias?: Json | null
-          brand_affinity?: Json | null
-          body_type_analysis?: Json | null
+          visual_dna_score?: number | null
+          confidence_dna_score?: number | null
+          wardrobe_dna_score?: number | null
+          consistency_dna_score?: number | null
+          growth_potential_score?: number | null
+          master_dna_score?: number | null
+          color_dna?: Json | null
+          fit_dna?: Json | null
           created_at?: string | null
           updated_at?: string | null
         }

@@ -2,14 +2,16 @@
 
 import { Suspense } from 'react'
 
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+import { login, signup } from './actions'
 
 type Mode = 'login' | 'register'
 type Theme = 'dark' | 'light'
 
 type FieldErrors = {
+  fullName?: string
   email?: string
   password?: string
   confirmPassword?: string
@@ -18,37 +20,47 @@ type FieldErrors = {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const initialErrors: FieldErrors = {
+  fullName: '',
   email: '',
   password: '',
   confirmPassword: '',
 }
 
 function AuthPage() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [theme, setTheme] = useState<Theme>('dark')
   const [mode, setMode] = useState<Mode>('login')
+  const [isPending, startTransition] = useTransition()
 
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [errors, setErrors] = useState<FieldErrors>(initialErrors)
-  const [globalError, setGlobalError] = useState('')
-  const [globalSuccess, setGlobalSuccess] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [forgotCooldown, setForgotCooldown] = useState(0)
+  const errorParam = searchParams.get('error')
+  const globalError =
+    errorParam === 'email_not_confirmed'
+      ? 'Please confirm your email before logging in.'
+      : errorParam
+  const globalSuccess =
+    searchParams.get('confirm') === 'true'
+      ? 'Registration successful! Please check your email to confirm your account.'
+      : ''
 
   const isLoginValid = email.trim() !== '' && password.trim() !== ''
   const isRegisterValid =
-    email.trim() !== '' && password.trim().length >= 6 && confirmPassword.trim() !== ''
+    fullName.trim() !== '' &&
+    email.trim() !== '' &&
+    password.trim().length >= 6 &&
+    confirmPassword.trim() !== ''
 
   const canSubmit = mode === 'login' ? isLoginValid : isRegisterValid
-  const nextTargetParam = searchParams.get('next')
-  const nextTarget =
-    nextTargetParam && nextTargetParam.startsWith('/') && !nextTargetParam.startsWith('//')
-      ? nextTargetParam
-      : '/tryon'
+  const requestedNext = searchParams.get('next')
+  const nextPath =
+    requestedNext?.startsWith('/') && !requestedNext.startsWith('//')
+      ? requestedNext
+      : '/dashboard'
 
   const themeTokens = useMemo(
     () =>
@@ -82,28 +94,17 @@ function AuthPage() {
     [theme]
   )
 
-  useEffect(() => {
-    if (forgotCooldown <= 0) return
-    const timer = window.setInterval(() => {
-      setForgotCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [forgotCooldown])
-
-  function resetMessages() {
-    setGlobalError('')
-    setGlobalSuccess('')
-  }
-
   function switchMode(nextMode: Mode) {
     setMode(nextMode)
     setErrors(initialErrors)
-    resetMessages()
-    setLoading(false)
   }
 
   function validate(currentMode: Mode): FieldErrors {
     const nextErrors: FieldErrors = {}
+
+    if (currentMode === 'register' && !fullName.trim()) {
+      nextErrors.fullName = 'Full name is required'
+    }
 
     if (!email.trim()) {
       nextErrors.email = 'Email is required'
@@ -128,90 +129,30 @@ function AuthPage() {
     return nextErrors
   }
 
-  async function handleForgotPassword() {
-    resetMessages()
-
-    if (!email.trim()) {
-      setErrors((prev) => ({ ...prev, email: 'Enter your email first' }))
-      return
-    }
-    if (!EMAIL_REGEX.test(email)) {
-      setErrors((prev) => ({ ...prev, email: 'Invalid email address' }))
-      return
-    }
-
-    try {
-      const response = await fetch('/api/auth/forgot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
-
-      if (response.ok) {
-        setGlobalSuccess('Password reset code sent. Please check your email.')
-        setForgotCooldown(60)
-      } else {
-        setGlobalError('Request failed')
-      }
-    } catch {
-      setGlobalError('Network error. Please check your connection')
-    }
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    resetMessages()
 
     const nextErrors = validate(mode)
     setErrors({ ...initialErrors, ...nextErrors })
 
     if (Object.keys(nextErrors).length > 0) return
 
-    setLoading(true)
-
-    try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register'
-      const payload = { email, password }
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      const result = await response.json().catch(() => ({}))
-
-      if (response.ok) {
-        const token = typeof result?.token === 'string' ? result.token : ''
-        if (token) localStorage.setItem('fitora_token', token)
-
-        if (mode === 'login') {
-          router.push(nextTarget)
-        } else {
-          setGlobalSuccess('Registration successful. Redirecting to confirmation...')
-          router.push('/confirm-email')
-        }
-        return
+    startTransition(async () => {
+      const formData = new FormData()
+      formData.append('email', email)
+      formData.append('password', password)
+      formData.append('authPath', '/auth')
+      formData.append('next', nextPath)
+      if (mode === 'register') {
+        formData.append('fullName', fullName)
       }
 
       if (mode === 'login') {
-        if (response.status === 400) setGlobalError('Invalid email or password')
-        else if (response.status === 500) setGlobalError('Something went wrong. Please try again')
-        else setGlobalError(result?.message || 'Request failed')
+        await login(formData)
       } else {
-        if (response.status === 409) {
-          setGlobalError('User with this email already exists. Please login')
-        } else if (response.status === 500) {
-          setGlobalError('Registration failed. Please try again')
-        } else {
-          setGlobalError(result?.message || 'Request failed')
-        }
+        await signup(formData)
       }
-    } catch {
-      setGlobalError('Network error. Please check your connection')
-    } finally {
-      setLoading(false)
-    }
+    })
   }
 
   return (
@@ -282,6 +223,25 @@ function AuthPage() {
             </div>
 
             <form className="mt-7 space-y-4" onSubmit={handleSubmit} noValidate>
+              {mode === 'register' && (
+                <div>
+                  <label htmlFor="fullName" className="mb-1.5 block text-sm font-medium">
+                    Full Name
+                  </label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                    className={`h-12 w-full rounded-full border px-4 text-sm outline-none transition-all focus:ring-2 ${themeTokens.input} ${errors.fullName ? 'border-red-400' : ''}`}
+                    placeholder="Jane Doe"
+                    autoComplete="name"
+                    required
+                  />
+                  {errors.fullName ? <p className={`mt-1.5 text-xs ${themeTokens.inlineError}`}>{errors.fullName}</p> : null}
+                </div>
+              )}
+
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
                   Email
@@ -339,25 +299,12 @@ function AuthPage() {
                 </div>
               )}
 
-              {mode === 'login' ? (
-                <div className="pt-1 text-right">
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    disabled={forgotCooldown > 0}
-                    className={`text-xs transition-colors ${themeTokens.link} ${forgotCooldown > 0 ? 'opacity-60' : ''}`}
-                  >
-                    {forgotCooldown > 0 ? `Forgot password? Retry in ${forgotCooldown}s` : 'Forgot password?'}
-                  </button>
-                </div>
-              ) : null}
-
               <button
                 type="submit"
-                disabled={!canSubmit || loading}
+                disabled={!canSubmit || isPending}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-6 text-sm font-semibold text-slate-950 transition duration-200 hover:shadow-[0_0_26px_rgba(167,139,250,0.7)] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? (
+                {isPending ? (
                   <>
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
                     Loading...

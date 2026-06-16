@@ -54,13 +54,45 @@ export async function uploadToWardrobe(formData: FormData) {
       return { error: 'Failed to upload image' }
     }
 
-    // 3. Convert File to Base64 for OpenAI Vision
+    // 3. Convert File to Base64 for AI Vision
     const buffer = await file.arrayBuffer()
     const base64Image = Buffer.from(buffer).toString('base64')
     const dataUri = `data:${file.type};base64,${base64Image}`
 
-    // 4. Extract Intelligence via AI Gateway (GPT-4o Vision)
-    const aiIntelligence = await extractWardrobeIntelligence(dataUri)
+    // 4. Extract Intelligence via AI Vision with Fallback
+    type WardrobeIntelligence = {
+      name: string
+      category: string
+      subcategory: string
+      color: string
+      material: string
+      season: string[]
+      style: string[]
+      fit: string
+      brand?: string | null
+      size?: string | null
+    }
+
+    const fallbackIntelligence: WardrobeIntelligence = {
+      name: 'Unknown Garment',
+      category: 'unknown',
+      subcategory: 'unknown',
+      color: 'unknown',
+      material: 'unknown',
+      season: [] as string[],
+      style: ['needs-analysis'],
+      fit: 'unknown',
+      brand: null,
+      size: null,
+    }
+
+    let aiIntelligence: WardrobeIntelligence = fallbackIntelligence
+    try {
+      aiIntelligence = await extractWardrobeIntelligence(dataUri)
+    } catch (aiError) {
+      console.warn('Wardrobe AI Intelligence Extraction Failed:', aiError)
+      // Resilience: Continue with fallbackIntelligence
+    }
 
     // 5. Save to Database
     const { error: dbError } = await supabase
@@ -68,8 +100,9 @@ export async function uploadToWardrobe(formData: FormData) {
       .insert({
         user_id: user.id,
         image_url: filePath, // Storing path, not public URL, because bucket is private
+        item_name: aiIntelligence.name || 'Unknown Garment',
         name: aiIntelligence.name,
-        category: aiIntelligence.category,
+        category: aiIntelligence.category || 'unknown',
         subcategory: aiIntelligence.subcategory,
         color: aiIntelligence.color,
         material: aiIntelligence.material,

@@ -6,9 +6,6 @@ import { NextResponse, type NextRequest } from 'next/server'
  * 
  * WHY: This intercepts EVERY request to the Next.js app to ensure the user's JWT session
  *      is fresh. It seamlessly handles token rotation in the background.
- * TRADEOFFS: Adds a slight latency overhead (~10-30ms) to every request at the edge.
- * SCALABILITY: Highly scalable as it runs on Vercel Edge.
- * SECURITY: Prevents stale/expired tokens from causing random 401 errors.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -36,23 +33,56 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // IMPORTANT: Avoid writing any logic between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
-  // issues with cross-site request forgery (CSRF) and session caching.
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   // Route Protection Logic:
-  // If the user is NOT logged in and trying to access an authenticated route, redirect to /login
-  // Protect routes starting with /dashboard, /wardrobe, /tryon, /chat, etc.
-  const protectedRoutes = ['/dashboard', '/wardrobe', '/tryon', '/chat', '/profile', '/style-dna']
-  const isProtectedRoute = protectedRoutes.some(route => request.nextUrl.pathname.startsWith(route))
+  const path = request.nextUrl.pathname
+  const isPublicRoute =
+    path.startsWith('/login') ||
+    path.startsWith('/signup') ||
+    path.startsWith('/auth') ||
+    path === '/'
+  const isProtectedRoute = !isPublicRoute && !path.startsWith('/api') && !path.startsWith('/_next')
 
   if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    url.searchParams.set('next', path)
     return NextResponse.redirect(url)
+  }
+
+  // Authenticated User Logic (Onboarding Enforcement)
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('onboarding_step')
+      .eq('id', user.id)
+      .single()
+
+    const step = profile?.onboarding_step || user.app_metadata?.onboarding_step || 'PENDING_DNA'
+
+    // Condition A: Needs Style DNA
+    if (step === 'PENDING_DNA' && path !== '/onboarding' && isProtectedRoute) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/onboarding'
+      return NextResponse.redirect(url)
+    }
+
+    // Condition B: Needs Wardrobe Items
+    if (step === 'PENDING_WARDROBE' && path !== '/wardrobe' && isProtectedRoute) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/wardrobe' 
+      return NextResponse.redirect(url)
+    }
+
+    // Condition C: Completed (Block from revisiting onboarding/login)
+    if (step === 'COMPLETED' && (path === '/onboarding' || path === '/login' || path === '/signup')) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/dashboard'
+      return NextResponse.redirect(url)
+    }
   }
 
   return supabaseResponse
