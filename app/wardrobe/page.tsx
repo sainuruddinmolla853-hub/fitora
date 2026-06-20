@@ -25,7 +25,7 @@ export default async function WardrobePage() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
-  const itemsWithUrls = (items ?? []).map((item: any) => {
+  const itemsWithUrls = (items ?? []).map((item: { id?: string; image_url?: string; item_name?: string; name?: string; category?: string; color?: string; material?: string; [key: string]: unknown }) => {
     const publicUrl = item.image_url
       ? supabase.storage.from('wardrobe-uploads').getPublicUrl(item.image_url).data.publicUrl
       : null
@@ -88,7 +88,7 @@ export default async function WardrobePage() {
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {itemsWithUrls.map((item) => (
-                  <div key={item.id} className="group flex flex-col bg-white dark:bg-stone-900 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-md transition-shadow">
+                  <div key={item.id ?? item.image_url ?? item.display_name} className="group flex flex-col bg-white dark:bg-stone-900 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-md transition-shadow">
                     <div className="aspect-square bg-stone-100 dark:bg-stone-800 relative">
                       {item.public_url ? (
                         <img src={item.public_url} alt={item.display_name} className="absolute inset-0 w-full h-full object-cover" />

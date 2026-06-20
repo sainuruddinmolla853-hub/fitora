@@ -37,7 +37,7 @@ export default function OnboardingPage() {
     climate_preference: [] as string[],
   })
 
-  const updateField = (name: string, value: any) => {
+  const updateField = (name: string, value: string | number | string[]) => {
     setFormState(prev => ({ ...prev, [name]: value }))
     setServerError(null)
   }

@@ -17,7 +17,7 @@ export function CTA() {
           className="rounded-[3rem] border border-[var(--stroke-soft)] bg-[#111110]/80 backdrop-blur-3xl p-12 md:p-20 text-center overflow-hidden relative shadow-[0_30px_100px_rgba(0,0,0,0.6)]"
         >
           <h2 className="display-title mb-8 relative z-10 text-balance">
-            Dress like the version of yourself you're becoming.
+            Dress like the version of yourself you&apos;re becoming.
           </h2>
           
           <p className="text-[var(--text-muted)] max-w-xl mx-auto text-lg mb-12 relative z-10 leading-relaxed">

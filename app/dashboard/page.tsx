@@ -114,9 +114,13 @@ function DashboardPage() {
 
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'dark'
-    const stored = localStorage.getItem('fitora_theme')
-    return stored === 'light' ? 'light' : 'dark'
+    return localStorage.getItem('fitora-theme') === 'light' ? 'light' : 'dark'
   })
+
+  useEffect(() => {
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   const [range, setRange] = useState<RangeKey>(() => {
     const queryRange = searchParams.get('range')
@@ -132,17 +136,12 @@ function DashboardPage() {
   const [recentActions, setRecentActions] = useState<RecentAction[]>([])
 
   useEffect(() => {
-    localStorage.setItem('fitora_theme', theme)
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
   const loadAnalytics = useCallback(
     async (nextRange: RangeKey) => {
-      const token = localStorage.getItem('fitora_token')
-      if (!token) {
-        router.replace('/login?next=/dashboard')
-        return
-      }
-
       const role = localStorage.getItem('fitora_role')
       if (role && role !== 'seller' && role !== 'brand' && role !== 'admin') {
         setAuthorized(false)
@@ -155,40 +154,12 @@ function DashboardPage() {
       setError(null)
 
       try {
-        const response = await fetch(`/api/analytics/brand?range=${nextRange}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await response.json().catch(() => ({}))
+        // Analytics API is not connected yet. Using mock data for MVP.
+        await new Promise(resolve => setTimeout(resolve, 400))
 
-        if (response.status === 401) {
-          router.replace('/login?next=/dashboard')
-          return
-        }
-
-        if (response.status === 403) {
-          setAuthorized(false)
-          return
-        }
-
-        if (!response.ok) {
-          throw new Error(data?.message || 'Failed')
-        }
-
-        setKpis({
-          total_try_ons: data?.kpis?.total_try_ons ?? 0,
-          unique_users: data?.kpis?.unique_users ?? 0,
-          conversion_rate: data?.kpis?.conversion_rate ?? 0,
-          revenue: data?.kpis?.revenue ?? 0,
-          avg_session_time: data?.kpis?.avg_session_time ?? 0,
-        })
-        setChartsData({
-          timeSeries: Array.isArray(data?.charts?.timeSeries) ? data.charts.timeSeries : [],
-          deviceBreakdown: Array.isArray(data?.charts?.deviceBreakdown)
-            ? data.charts.deviceBreakdown
-            : [],
-          regionData: Array.isArray(data?.charts?.regionData) ? data.charts.regionData : [],
-        })
-        setRecentActions(Array.isArray(data?.recentActions) ? data.recentActions : [])
+        setKpis(fallbackKpis)
+        setChartsData(fallbackCharts)
+        setRecentActions(fallbackActions)
       } catch {
         setError('Failed to load data for this section.')
         setKpis(fallbackKpis)
@@ -265,6 +236,7 @@ function DashboardPage() {
             </p>
           </div>
           <select
+            aria-label="Select date range"
             value={range}
             onChange={(event) => setRange(event.target.value as RangeKey)}
             className={`h-11 rounded-full border px-4 text-sm outline-none ${palette.ghost}`}

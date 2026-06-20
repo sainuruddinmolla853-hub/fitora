@@ -88,7 +88,7 @@ export default function TryOnPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden text-white">
+    <div className="relative isolate min-h-screen overflow-hidden bg-[#050505] text-[#f5f5f4]">
       <div className="ambient-bg -z-10" />
 
       <AppNav />

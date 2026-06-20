@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 
@@ -36,13 +37,23 @@ const SparkleIcon = () => (
 
 // --- MAIN PAGE COMPONENT ---
 export default function AuraHub() {
-  const { messages, input, handleInputChange, handleSubmit, status } = useChat({
-    api: '/api/chat',
+  const { messages, sendMessage, status } = useChat({
+    transport: new DefaultChatTransport({ api: '/api/chat' }),
   });
   
+  const [input, setInput] = useState('');
   const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isLoading = status !== 'ready';
+
+  const handleLocalSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmedInput = input.trim();
+    if (!trimmedInput || isLoading) return;
+
+    sendMessage({ text: trimmedInput });
+    setInput('');
+  };
 
   // Mock User Data for Intelligence Overview
   const userData = {
@@ -170,7 +181,7 @@ export default function AuraHub() {
                   {quickActions.map((action) => (
                     <button
                       key={action.id}
-                      onClick={() => handleInputChange({ target: { value: action.query } } as any)}
+                      onClick={() => setInput(action.query)}
                       className="group relative px-6 py-3 rounded-full bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-300 backdrop-blur-md flex items-center gap-2"
                     >
                       <SparkleIcon />
@@ -205,7 +216,9 @@ export default function AuraHub() {
                     <div className="flex flex-col items-end text-right">
                       <span className="font-mono text-[10px] uppercase tracking-widest text-white/30 mb-3">You</span>
                       <p className="font-serif text-2xl md:text-3xl leading-snug text-white/90">
-                        {m.content}
+                        {m.parts?.map((p: { type: string; text?: string }) =>
+                          p.type === 'text' ? (p.text ?? '') : ''
+                        ).join('')}
                       </p>
                     </div>
                   ) : (
@@ -216,9 +229,26 @@ export default function AuraHub() {
                         AURA
                       </span>
                       <div className="font-sans font-light text-base md:text-lg leading-[1.8] tracking-wide text-white/80 space-y-6">
-                        {m.content.split('\n\n').map((paragraph, pIdx) => (
-                          <p key={pIdx}>{paragraph}</p>
-                        ))}
+                        {m.parts?.map((part: { type: string; text?: string }, i: number) => {
+                          if (part.type === 'text') {
+                            const text = part.text ?? '';
+
+                            if (!text) return null;
+
+                            return (
+                              <div key={i} className="space-y-6">
+                                {text.split('\n\n').map((paragraph: string, pIdx: number) => (
+                                  <p key={pIdx}>{paragraph}</p>
+                                ))}
+                              </div>
+                            );
+                          }
+                          return (
+                            <div key={i} className="text-xs text-[#CA8A04]/50 font-mono flex items-center gap-2 border border-white/10 rounded-full px-3 py-1 bg-white/5 inline-flex mt-2">
+                              <SparkleIcon /> [Tool Action]
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -255,28 +285,25 @@ export default function AuraHub() {
       <div className="fixed bottom-0 inset-x-0 z-50 p-6 md:p-8 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent pointer-events-none flex justify-center">
         <div className="w-full max-w-2xl pointer-events-auto">
           <form 
-            onSubmit={handleSubmit}
+            onSubmit={handleLocalSubmit}
             className="relative flex items-center gap-2 p-2 rounded-[2rem] bg-white/[0.04] backdrop-blur-3xl border border-white/[0.08] shadow-[0_20px_40px_rgba(0,0,0,0.5)] transition-all duration-300 focus-within:bg-white/[0.06] focus-within:border-white/[0.15] focus-within:shadow-[0_20px_60px_rgba(202,138,4,0.1)]"
           >
             {/* Camera / Lens Input */}
-            <button type="button" className="p-3 text-white/40 hover:text-white transition-colors rounded-full hover:bg-white/5">
+            <button type="button" title="Open camera" aria-label="Open camera" className="p-3 text-white/40 hover:text-white transition-colors rounded-full hover:bg-white/5">
               <CameraIcon />
             </button>
 
             {/* Expanding Text Area */}
             <textarea
               value={input}
-              onChange={handleInputChange}
+              onChange={(e) => setInput(e.target.value)}
               placeholder="Ask AURA..."
               className="flex-1 bg-transparent border-none outline-none font-sans font-light text-base md:text-lg text-white placeholder:text-white/30 resize-none max-h-[120px] py-3 px-2 leading-relaxed"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
-                  if (input.trim() && !isLoading) {
-                    const form = e.currentTarget.form;
-                    if (form) form.requestSubmit();
-                  }
+                  handleLocalSubmit();
                 }
               }}
             />

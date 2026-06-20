@@ -50,9 +50,13 @@ export default function ProfilePage() {
 
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'dark'
-    const stored = localStorage.getItem('fitora_theme')
-    return stored === 'light' ? 'light' : 'dark'
+    return localStorage.getItem('fitora-theme') === 'light' ? 'light' : 'dark'
   })
+
+  useEffect(() => {
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   const [activeSection, setActiveSection] = useState<Section>('general')
   const [editing, setEditing] = useState<Section | null>(null)
@@ -79,16 +83,11 @@ export default function ProfilePage() {
   })
 
   useEffect(() => {
-    localStorage.setItem('fitora_theme', theme)
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
   useEffect(() => {
-    const token = localStorage.getItem('fitora_token')
-    if (!token) {
-      router.replace('/login?next=/profile')
-      return
-    }
-
     let mounted = true
     async function loadProfile() {
       setLoading(true)

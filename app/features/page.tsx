@@ -38,12 +38,15 @@ const FEATURES = [
 ]
 
 export default function FeaturesPage() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark'
+    return localStorage.getItem('fitora-theme') === 'light' ? 'light' : 'dark'
+  })
 
   useEffect(() => {
-    const stored = localStorage.getItem('fitora_theme')
-    setTheme(stored === 'light' ? 'light' : 'dark')
-  }, [])
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   const cardBg =
     theme === 'dark'

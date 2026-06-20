@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 const PUBLIC_LINKS = [
   { href: '/', label: 'Home' },
@@ -21,19 +21,20 @@ const APP_LINKS = [
 
 export default function AppNav() {
   const pathname = usePathname()
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark'
+    return localStorage.getItem('fitora-theme') === 'light' ? 'light' : 'dark'
+  })
   const [menuOpen, setMenuOpen] = useState(false)
+  const isInitialMount = useRef(true)
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const stored = localStorage.getItem('fitora_theme')
-      setTheme(stored === 'light' ? 'light' : 'dark')
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [])
-
-  useEffect(() => {
-    localStorage.setItem('fitora_theme', theme)
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
   const isActive = (href: string) =>
@@ -68,7 +69,7 @@ export default function AppNav() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex whitespace-nowrap">
           {PUBLIC_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -97,7 +98,7 @@ export default function AppNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className={`hidden h-9 items-center justify-center rounded-full border px-4 text-xs font-medium transition md:flex ${ghost} ${
+            className={`hidden h-9 items-center justify-center rounded-full border px-4 text-xs font-medium whitespace-nowrap transition lg:flex ${ghost} ${
               theme === 'dark' ? 'border-white/20 text-slate-200' : 'border-slate-300 text-slate-700'
             } ${isActive('/login') || isActive('/signup') ? 'text-[#CA8A04]' : ''}`}
           >
@@ -119,7 +120,7 @@ export default function AppNav() {
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-md md:hidden ${ghost}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-md lg:hidden ${ghost}`}
             aria-label="Toggle menu"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -136,7 +137,7 @@ export default function AppNav() {
       {/* Mobile dropdown */}
       {menuOpen ? (
         <div
-          className={`mx-auto mt-2 w-full max-w-7xl rounded-2xl border p-3 backdrop-blur-xl md:hidden ${bg}`}
+          className={`mx-auto mt-2 w-full max-w-7xl rounded-2xl border p-3 backdrop-blur-xl lg:hidden ${bg}`}
         >
           {[...PUBLIC_LINKS, ...APP_LINKS].map((link) => (
             <Link

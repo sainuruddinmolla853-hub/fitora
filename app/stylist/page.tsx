@@ -12,7 +12,10 @@ type Message = {
 }
 
 export default function StylistPage() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark'
+    return localStorage.getItem('fitora-theme') === 'light' ? 'light' : 'dark'
+  })
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
@@ -26,9 +29,9 @@ export default function StylistPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const stored = localStorage.getItem('fitora_theme')
-    setTheme(stored === 'light' ? 'light' : 'dark')
-  }, [])
+    localStorage.setItem('fitora-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
