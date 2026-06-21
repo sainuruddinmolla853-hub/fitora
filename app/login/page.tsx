@@ -18,76 +18,247 @@ export default async function LoginPage({
     : null
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-50 dark:bg-stone-950 p-4">
-      <div className="w-full max-w-md space-y-8 bg-white dark:bg-stone-900 p-8 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-800">
-        <div className="text-center">
-          <h2 className="mt-6 text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50 font-serif">
-            Welcome back to FITORA
-          </h2>
-          <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
-            Sign in to access your digital wardrobe and AURA stylist.
-          </p>
+    <>
+      {/* Scoped styles for premium auth entry — CSS-only interactions */}
+      <style>{`
+        .fitora-entry-bg {
+          background: #0D0E11;
+        }
+        .fitora-glass-card {
+          background: linear-gradient(145deg, rgba(244,239,230,0.06), rgba(244,239,230,0.015));
+          border: 1px solid rgba(191,160,106,0.12);
+          border-radius: 1.25rem;
+          box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 80px rgba(191,160,106,0.04);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+        }
+        .fitora-input {
+          color: #FFFCF6;
+          border: none;
+          border-bottom: 1px solid rgba(214,206,193,0.2);
+          padding-bottom: 0.6rem;
+          font-family: var(--font-montserrat), sans-serif;
+          transition: border-color 400ms ease;
+          background: transparent;
+        }
+        .fitora-input::placeholder {
+          color: rgba(214,206,193,0.3);
+        }
+        .fitora-input:focus {
+          border-bottom-color: #BFA06A;
+          outline: none;
+        }
+        .fitora-label {
+          color: #D6CEC1;
+          letter-spacing: 0.1em;
+          font-family: var(--font-montserrat), sans-serif;
+          font-weight: 500;
+          font-size: 0.7rem;
+          text-transform: uppercase;
+        }
+        .fitora-cta {
+          background: linear-gradient(135deg, #BFA06A, #8F7447);
+          color: #0D0E11;
+          letter-spacing: 0.14em;
+          font-family: var(--font-montserrat), sans-serif;
+          font-weight: 600;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          box-shadow: 0 8px 24px rgba(191,160,106,0.2);
+          transition: opacity 300ms ease, box-shadow 300ms ease, transform 200ms ease;
+          cursor: pointer;
+        }
+        .fitora-cta:hover {
+          opacity: 0.92;
+          transform: translateY(-1px);
+          box-shadow: 0 12px 32px rgba(191,160,106,0.3);
+        }
+        .fitora-cta:active {
+          transform: translateY(0);
+          opacity: 0.88;
+        }
+        .fitora-link {
+          color: #BFA06A;
+          transition: color 300ms ease;
+        }
+        .fitora-link:hover {
+          color: #FFFCF6;
+        }
+        .fitora-error {
+          background: rgba(191,160,106,0.08);
+          border: 1px solid rgba(191,160,106,0.18);
+          color: #F4EFE6;
+          font-family: var(--font-montserrat), sans-serif;
+        }
+        .fitora-ambient-orb-1 {
+          width: 46rem;
+          height: 46rem;
+          top: -16rem;
+          left: -14rem;
+          background: radial-gradient(circle, rgba(191,160,106,0.12), transparent 65%);
+          filter: blur(100px);
+        }
+        .fitora-ambient-orb-2 {
+          width: 38rem;
+          height: 38rem;
+          bottom: -14rem;
+          right: -12rem;
+          background: radial-gradient(circle, rgba(143,116,71,0.10), transparent 65%);
+          filter: blur(100px);
+        }
+      `}</style>
+
+      <div className="fitora-entry-bg relative flex min-h-screen items-center justify-center p-4">
+        {/* Ambient cinematic glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="fitora-ambient-orb-1 absolute rounded-full" />
+          <div className="fitora-ambient-orb-2 absolute rounded-full" />
         </div>
 
-        {errorMessage ? (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-            {errorMessage}
+        {/* Glass card */}
+        <div className="fitora-glass-card relative z-10 w-full max-w-md p-8 sm:p-10">
+          {/* Wordmark */}
+          <p
+            className="text-center tracking-[0.25em] uppercase"
+            style={{
+              fontFamily: 'var(--font-cormorant), Georgia, serif',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              color: '#BFA06A',
+            }}
+          >
+            FITORA
           </p>
-        ) : null}
 
-        <form className="mt-8 space-y-6" action={login}>
-          <input type="hidden" name="authPath" value="/login" />
-          <input type="hidden" name="next" value={next ?? '/dashboard'} />
-          <div className="space-y-4 rounded-md shadow-sm">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
-                Email address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="relative block w-full appearance-none rounded-md border border-stone-300 dark:border-stone-700 px-3 py-2 text-stone-900 dark:text-stone-100 placeholder-stone-500 focus:z-10 focus:border-stone-500 focus:outline-none focus:ring-stone-500 sm:text-sm bg-transparent mt-1"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="relative block w-full appearance-none rounded-md border border-stone-300 dark:border-stone-700 px-3 py-2 text-stone-900 dark:text-stone-100 placeholder-stone-500 focus:z-10 focus:border-stone-500 focus:outline-none focus:ring-stone-500 sm:text-sm bg-transparent mt-1"
-                placeholder="••••••••"
-              />
-            </div>
-          </div>
+          {/* Headline */}
+          <h1
+            className="mt-6 text-center"
+            style={{
+              fontFamily: 'var(--font-cormorant), Georgia, serif',
+              fontSize: 'clamp(1.5rem, 4vw, 1.85rem)',
+              lineHeight: 1.15,
+              letterSpacing: '-0.015em',
+              fontWeight: 500,
+              color: '#FFFCF6',
+            }}
+          >
+            Enter your private
+            <br />
+            fashion intelligence.
+          </h1>
 
-          <div>
-            <button
-              type="submit"
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-stone-900 dark:bg-stone-100 py-2.5 px-4 text-sm font-medium text-white dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-900 focus:ring-offset-2 transition-colors duration-200"
+          <p
+            className="mt-3 text-center"
+            style={{
+              fontFamily: 'var(--font-montserrat), sans-serif',
+              fontSize: '0.8rem',
+              color: '#D6CEC1',
+              letterSpacing: '0.01em',
+              lineHeight: 1.6,
+            }}
+          >
+            Your personal style operating system awaits.
+          </p>
+
+          {/* Error state */}
+          {errorMessage ? (
+            <p className="fitora-error mt-6 rounded-lg px-4 py-2.5 text-sm">
+              {errorMessage}
+            </p>
+          ) : null}
+
+          {/* Form */}
+          <form className="mt-8 space-y-5" action={login}>
+            <input type="hidden" name="authPath" value="/login" />
+            <input type="hidden" name="next" value={next ?? '/dashboard'} />
+
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="email" className="fitora-label block">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="fitora-input mt-2 block w-full text-sm"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="password" className="fitora-label block">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  className="fitora-input mt-2 block w-full text-sm"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="fitora-cta flex w-full justify-center rounded-lg px-4 py-3 outline-none"
+              >
+                Enter
+              </button>
+            </div>
+          </form>
+
+          {/* Divider */}
+          <div
+            className="mx-auto mt-8"
+            style={{
+              width: '3rem',
+              height: '1px',
+              background: 'rgba(191,160,106,0.18)',
+            }}
+          />
+
+          {/* Footer link */}
+          <div className="mt-5 text-center">
+            <p
+              className="text-xs"
+              style={{
+                color: '#D6CEC1',
+                fontFamily: 'var(--font-montserrat), sans-serif',
+                letterSpacing: '0.02em',
+              }}
             >
-              Log in
-            </button>
+              Don&apos;t have an account?{' '}
+              <Link
+                href="/signup"
+                className="fitora-link cursor-pointer font-medium"
+              >
+                Request access
+              </Link>
+            </p>
           </div>
-        </form>
-        
-        <div className="text-center mt-4">
-          <p className="text-sm text-stone-600 dark:text-stone-400">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="font-medium text-stone-900 dark:text-stone-50 hover:underline">
-              Sign up
-            </Link>
-          </p>
         </div>
+
+        {/* Trust line */}
+        <p
+          className="absolute bottom-6 left-0 right-0 text-center uppercase"
+          style={{
+            fontSize: '0.6rem',
+            letterSpacing: '0.2em',
+            color: 'rgba(214,206,193,0.35)',
+            fontFamily: 'var(--font-montserrat), sans-serif',
+            fontWeight: 500,
+          }}
+        >
+          Private&nbsp;&nbsp;·&nbsp;&nbsp;Encrypted&nbsp;&nbsp;·&nbsp;&nbsp;Intelligent
+        </p>
       </div>
-    </div>
+    </>
   )
 }
