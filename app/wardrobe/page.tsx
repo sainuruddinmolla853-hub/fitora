@@ -18,6 +18,16 @@ export default async function WardrobePage() {
     redirect('/login')
   }
 
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('is_onboarded')
+    .eq('id', user.id)
+    .single()
+
+  if (!profile?.is_onboarded) {
+    redirect('/onboarding')
+  }
+
   // Fetch Wardrobe Items
   const { data: items, error } = await supabase
     .from('wardrobe_items')
@@ -25,10 +35,14 @@ export default async function WardrobePage() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
-  const itemsWithUrls = (items ?? []).map((item: { id?: string; image_url?: string; item_name?: string; name?: string; category?: string; color?: string; material?: string; [key: string]: unknown }) => {
-    const publicUrl = item.image_url
-      ? supabase.storage.from('wardrobe-uploads').getPublicUrl(item.image_url).data.publicUrl
-      : null
+  const itemsWithUrls = await Promise.all((items ?? []).map(async (item: { id?: string; image_url?: string; item_name?: string; name?: string; category?: string; color?: string; material?: string; [key: string]: unknown }) => {
+    let publicUrl = null
+    if (item.image_url) {
+      const { data, error } = await supabase.storage.from('wardrobe-uploads').createSignedUrl(item.image_url, 3600)
+      if (!error && data) {
+        publicUrl = data.signedUrl
+      }
+    }
 
     return {
       ...item,
@@ -38,7 +52,7 @@ export default async function WardrobePage() {
       display_color: item.color ?? 'unknown',
       display_material: item.material ?? 'unknown',
     }
-  })
+  }))
 
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-950">

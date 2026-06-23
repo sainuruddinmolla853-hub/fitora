@@ -316,6 +316,7 @@ export default function OnboardingPage() {
       } else {
         const supabase = createClient()
         await supabase.auth.refreshSession()
+        router.refresh()
         router.push('/wardrobe')
       }
     })
@@ -362,7 +363,7 @@ export default function OnboardingPage() {
      RENDER
   ═══════════════════════════════════════════════════════════════════ */
   return (
-    <div className="min-h-screen relative overflow-hidden selection:bg-[#CA8A04] selection:text-white" style={{ background: T.black, color: T.pearl }}>
+    <div className="min-h-screen relative overflow-x-hidden selection:bg-[#CA8A04] selection:text-white" style={{ background: T.black, color: T.pearl }}>
 
       {/* ── Ambient glow ────────────────────────────────────────────── */}
       <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
