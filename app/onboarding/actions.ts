@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { StyleDNASchema } from '@/lib/validations/style-dna'
-import { redirect } from 'next/navigation'
 
 /**
  * Executes the generation and storage of a user's StyleDNA.
@@ -93,7 +92,7 @@ export async function generateStyleDNA(formData: FormData) {
     return { error: `Synthesis failed: ${dnaError.message}` }
   }
 
-  // 6. Redirect to core experience
+  // 6. Signal success — client handles navigation via router.push('/wardrobe')
   // The RPC handles the profile is_onboarded = true update and step transition.
-  return redirect('/wardrobe')
+  return { success: true }
 }
