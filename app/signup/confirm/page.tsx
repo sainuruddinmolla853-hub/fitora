@@ -1,5 +1,4 @@
-```tsx
-import Link from 'next/link'
+﻿import Link from 'next/link'
 
 export default function SignupConfirmPage() {
   return (
@@ -68,4 +67,3 @@ export default function SignupConfirmPage() {
     </main>
   )
 }
-```
