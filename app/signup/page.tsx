@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { signup } from '../auth/actions'
+import PasswordField from './PasswordField'
 
 export default async function SignupPage({
   searchParams,
@@ -108,7 +109,7 @@ export default async function SignupPage({
         </div>
 
         {/* Glass card */}
-        <div className="fitora-glass-card relative z-10 w-full max-w-md p-8 sm:p-10">
+        <div className="fitora-glass-card relative z-10 w-full max-w-[30rem] p-8 sm:p-10">
           {/* Wordmark */}
           <p
             className="text-center tracking-[0.25em] uppercase"
@@ -194,20 +195,7 @@ export default async function SignupPage({
                 />
               </div>
 
-              <div>
-                <label htmlFor="password" className="fitora-label block">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  className="fitora-input mt-2 block w-full text-sm"
-                  placeholder="••••••••"
-                />
-              </div>
+              <PasswordField />
             </div>
 
             <div className="pt-2">
@@ -245,7 +233,7 @@ export default async function SignupPage({
                 href="/login"
                 className="fitora-link cursor-pointer font-medium"
               >
-                Sign in
+                Log in
               </Link>
             </p>
           </div>
