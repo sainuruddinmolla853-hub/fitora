@@ -22,10 +22,11 @@ export function WardrobeUploadForm() {
   }
 
   return (
-    <form action={handleAction} className="w-full max-w-md">
-      <div className="relative group">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-stone-300 to-stone-400 dark:from-stone-700 dark:to-stone-800 rounded-2xl blur opacity-30 group-hover:opacity-100 transition duration-500"></div>
-        <div className="relative flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-stone-300 dark:border-stone-700 rounded-2xl bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer overflow-hidden">
+    <form action={handleAction} className="w-full">
+      <div className="relative group w-full">
+        <div 
+          className="relative flex flex-col items-center justify-center w-full h-64 overflow-hidden cursor-pointer transition-all duration-300 border border-dashed rounded-[1.5rem] bg-[rgba(255,252,246,0.035)] border-[rgba(191,160,106,0.28)] hover:bg-[rgba(255,252,246,0.05)] hover:border-[rgba(191,160,106,0.5)] shadow-[0_4px_30px_rgba(0,0,0,0.1)]"
+        >
           
           <input 
             type="file" 
@@ -43,20 +44,37 @@ export function WardrobeUploadForm() {
             }}
           />
           
-          <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+          <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-6 relative z-0">
             {isUploading ? (
               <>
-                <Loader2 className="w-10 h-10 text-stone-900 dark:text-stone-100 animate-spin mb-3" />
-                <p className="text-sm text-stone-600 dark:text-stone-400 font-medium">AURA is analyzing your garment...</p>
-                <p className="text-xs text-stone-500 mt-1">Extracting fabric, color, and fit data.</p>
+                <Loader2 className="w-10 h-10 animate-spin mb-4" style={{ color: 'var(--fitora-champagne)' }} />
+                <p className="text-sm font-medium" style={{ color: 'var(--fitora-pearl)', letterSpacing: '0.02em' }}>
+                  Aura is analyzing your garment...
+                </p>
+                <p className="text-xs mt-1.5" style={{ color: 'rgba(191,160,106,0.7)' }}>
+                  Extracting color, category, and material context.
+                </p>
               </>
             ) : (
               <>
-                <UploadCloud className="w-10 h-10 text-stone-400 mb-3 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors" />
-                <p className="mb-2 text-sm text-stone-600 dark:text-stone-400 font-medium">
-                  <span className="font-semibold text-stone-900 dark:text-stone-100">Click to upload</span> or drag and drop
+                <div 
+                  className="flex items-center justify-center mb-4 transition-transform duration-300 group-hover:-translate-y-1"
+                  style={{
+                    width: '3.5rem',
+                    height: '3.5rem',
+                    borderRadius: '50%',
+                    background: 'rgba(191,160,106,0.08)',
+                    border: '1px solid rgba(191,160,106,0.2)',
+                  }}
+                >
+                  <UploadCloud className="w-6 h-6" style={{ color: 'var(--fitora-aged-gold)' }} />
+                </div>
+                <p className="mb-2 text-sm font-medium" style={{ color: 'var(--fitora-pearl)', letterSpacing: '0.02em' }}>
+                  <span style={{ color: 'var(--fitora-champagne)' }}>Click to upload</span> or drag and drop
                 </p>
-                <p className="text-xs text-stone-500">SVG, PNG, JPG or WEBP (MAX. 5MB)</p>
+                <p className="text-xs" style={{ color: 'rgba(255,252,246,0.4)', letterSpacing: '0.04em' }}>
+                  SVG, PNG, JPG or WEBP (MAX. 5MB)
+                </p>
               </>
             )}
           </div>
@@ -64,8 +82,18 @@ export function WardrobeUploadForm() {
       </div>
       
       {error && (
-        <div className="mt-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/30 text-red-600 dark:text-red-400 text-sm">
-          {error}
+        <div 
+          className="mt-4 p-4 rounded-xl text-sm flex items-start gap-3"
+          style={{ 
+            background: 'rgba(220, 38, 38, 0.05)', 
+            border: '1px solid rgba(220, 38, 38, 0.2)',
+            color: 'rgba(252, 165, 165, 0.9)'
+          }}
+        >
+          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span style={{ lineHeight: 1.5 }}>{error}</span>
         </div>
       )}
     </form>
