@@ -203,9 +203,11 @@ export default function Home() {
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ delay: 0.34, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-10 h-px w-32 origin-center bg-gradient-to-r from-transparent via-[var(--fitora-aged-gold)] to-transparent"
-          />
-
+            className="group mx-auto mt-10 flex h-7 w-56 cursor-pointer items-center justify-center"
+            aria-hidden="true"
+          >
+            <span className="h-px w-32 origin-center rounded-full bg-gradient-to-r from-transparent via-[var(--fitora-aged-gold)] to-transparent opacity-75 transition-all duration-500 ease-out group-hover:h-[2px] group-hover:w-56 group-hover:opacity-100 group-hover:shadow-[0_0_22px_rgba(191,160,106,0.38)]" />
+          </motion.div>
           <motion.p
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
@@ -508,11 +510,10 @@ export default function Home() {
                 <div className="relative z-10 flex w-full items-center justify-between gap-3">
                   <p className="text-sm font-medium text-[var(--fitora-pearl)]">{feature.name}</p>
                   <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] ${
-                      feature.status === 'Core'
+                    className={`shrink-0 rounded-full px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] ${feature.status === 'Core'
                         ? 'border border-[var(--stroke-gold)] bg-[rgba(191,160,106,0.1)] text-[var(--fitora-champagne)]'
                         : 'border border-white/10 bg-white/[0.04] text-[var(--text-faint)]'
-                    }`}
+                      }`}
                   >
                     {feature.status}
                   </span>
