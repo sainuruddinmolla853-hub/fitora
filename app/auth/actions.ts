@@ -5,6 +5,14 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 
 const AUTH_PATHS = new Set(['/auth', '/login', '/signup'])
+const DEFAULT_APP_PATH = '/wardrobe'
+
+const BLOCKED_NEXT_ROUTES = [
+  '/login',
+  '/signup',
+  '/auth',
+  '/auth/callback',
+]
 
 async function getOrigin() {
   const host = (await headers()).get('host')
@@ -22,18 +30,39 @@ function getAuthPath(formData: FormData, fallback: '/login' | '/signup') {
   return typeof authPath === 'string' && AUTH_PATHS.has(authPath) ? authPath : fallback
 }
 
+function sanitizeNextPath(value: FormDataEntryValue | null) {
+  if (typeof value !== 'string') return DEFAULT_APP_PATH
+
+  const next = value.trim()
+
+  if (!next) return DEFAULT_APP_PATH
+  if (!next.startsWith('/')) return DEFAULT_APP_PATH
+  if (next.startsWith('//')) return DEFAULT_APP_PATH
+  if (next.includes('://')) return DEFAULT_APP_PATH
+  if (next.includes('\\')) return DEFAULT_APP_PATH
+  if (/[\u0000-\u001F\u007F]/.test(next)) return DEFAULT_APP_PATH
+
+  const pathOnly = next.split(/[?#]/)[0]
+  const isBlockedRoute = BLOCKED_NEXT_ROUTES.some(
+    (route) => pathOnly === route || pathOnly.startsWith(`${route}/`)
+  )
+
+  if (isBlockedRoute) return DEFAULT_APP_PATH
+
+  return next
+}
+
 function getNextPath(formData: FormData) {
-  const next = formData.get('next')
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')
-    ? next
-    : '/dashboard'
+  return sanitizeNextPath(formData.get('next'))
 }
 
 function redirectWithError(path: string, message: string, next?: string): never {
   const params = new URLSearchParams({ error: message })
+
   if (next) {
     params.set('next', next)
   }
+
   redirect(`${path}?${params.toString()}`)
 }
 
@@ -42,7 +71,7 @@ export async function login(formData: FormData) {
   const password = formData.get('password') as string
   const authPath = getAuthPath(formData, '/login')
   const next = getNextPath(formData)
-  
+
   if (!email || !password) {
     redirectWithError(authPath, 'Email and password are required', next)
   }
@@ -56,9 +85,11 @@ export async function login(formData: FormData) {
 
   if (error) {
     console.error('Auth error:', error.message)
+
     if (error.message.toLowerCase().includes('email not confirmed')) {
       redirectWithError(authPath, 'email_not_confirmed', next)
     }
+
     redirectWithError(authPath, error.message, next)
   }
 
@@ -70,7 +101,7 @@ export async function signup(formData: FormData) {
   const password = formData.get('password') as string
   const fullName = formData.get('fullName') as string
   const authPath = getAuthPath(formData, '/signup')
-  
+
   if (!fullName || !email || !password) {
     redirectWithError(authPath, 'Full name, email, and password are required')
   }
@@ -94,6 +125,7 @@ export async function signup(formData: FormData) {
   }
 
   const isEmailConfirmed = !!data.user?.email_confirmed_at
+
   if (!isEmailConfirmed && !data.session) {
     redirect(authPath === '/auth' ? '/auth?confirm=true' : '/signup/confirm')
   }

@@ -1,11 +1,85 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+const PUBLIC_ROUTES = [
+  '/',
+  '/about',
+  '/features',
+  '/pricing',
+  '/login',
+  '/signup',
+  '/signup/confirm',
+  '/auth',
+  '/aura',
+  '/tryon',
+  '/chat',
+  '/stylist',
+  '/product-library',
+  '/seller',
+  '/customer',
+  '/api-docs',
+  '/thank-you',
+]
+
+const PROTECTED_ROUTES = [
+  '/wardrobe',
+  '/profile',
+  '/dashboard',
+  '/onboarding',
+]
+
+function matchesRoute(path: string, routes: string[]) {
+  return routes.some((route) => path === route || path.startsWith(`${route}/`))
+}
+
+function isAuthEntryRoute(path: string) {
+  return (
+    path === '/login' ||
+    path.startsWith('/login/') ||
+    path === '/signup' ||
+    path.startsWith('/signup/') ||
+    path === '/auth'
+  )
+}
+
+function isInternalRoute(path: string) {
+  return (
+    path.startsWith('/api') ||
+    path.startsWith('/_next') ||
+    path === '/favicon.ico' ||
+    path.includes('.')
+  )
+}
+
+function getAppDestination(step: string) {
+  if (step === 'PENDING_DNA') return '/onboarding'
+  return '/wardrobe'
+}
+
+function redirectTo(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone()
+  url.pathname = pathname
+  url.search = ''
+  return NextResponse.redirect(url)
+}
+
+function redirectToLogin(request: NextRequest) {
+  const url = request.nextUrl.clone()
+  const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search}`
+
+  url.pathname = '/login'
+  url.search = ''
+  url.searchParams.set('next', nextPath)
+
+  return NextResponse.redirect(url)
+}
+
 /**
- * Middleware handler for Supabase authentication.
- * 
- * WHY: This intercepts EVERY request to the Next.js app to ensure the user's JWT session
- *      is fresh. It seamlessly handles token rotation in the background.
+ * Keeps Supabase auth cookies fresh and protects only true private routes.
+ *
+ * Important:
+ * Public feature/marketing pages are never redirected based on onboarding state.
+ * This prevents /about, /features, /pricing, /aura, and /tryon from being hijacked into /wardrobe.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -21,13 +95,17 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value)
+          })
+
           supabaseResponse = NextResponse.next({
             request,
           })
-          cookiesToSet.forEach(({ name, value, options }) =>
+
+          cookiesToSet.forEach(({ name, value, options }) => {
             supabaseResponse.cookies.set(name, value, options)
-          )
+          })
         },
       },
     }
@@ -37,52 +115,61 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Route Protection Logic:
   const path = request.nextUrl.pathname
-  const isPublicRoute =
-    path.startsWith('/login') ||
-    path.startsWith('/signup') ||
-    path.startsWith('/auth') ||
-    path === '/'
-  const isProtectedRoute = !isPublicRoute && !path.startsWith('/api') && !path.startsWith('/_next')
 
-  if (!user && isProtectedRoute) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    url.searchParams.set('next', path)
-    return NextResponse.redirect(url)
+  if (isInternalRoute(path)) {
+    return supabaseResponse
   }
 
-  // Authenticated User Logic (Onboarding Enforcement)
-  if (user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('onboarding_step')
-      .eq('id', user.id)
-      .single()
+  const isPublicRoute = matchesRoute(path, PUBLIC_ROUTES)
+  const isProtectedRoute = matchesRoute(path, PROTECTED_ROUTES)
+  const isAuthEntry = isAuthEntryRoute(path)
 
-    const step = profile?.onboarding_step || user.app_metadata?.onboarding_step || 'PENDING_DNA'
-
-    // Condition A: Needs Style DNA
-    if (step === 'PENDING_DNA' && path !== '/onboarding' && isProtectedRoute) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/onboarding'
-      return NextResponse.redirect(url)
+  if (!user) {
+    if (isProtectedRoute) {
+      return redirectToLogin(request)
     }
 
-    // Condition B: Needs Wardrobe Items
-    if (step === 'PENDING_WARDROBE' && path !== '/wardrobe' && isProtectedRoute) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/wardrobe' 
-      return NextResponse.redirect(url)
+    return supabaseResponse
+  }
+
+  if (isPublicRoute && !isAuthEntry) {
+    return supabaseResponse
+  }
+
+  if (!isProtectedRoute && !isAuthEntry) {
+    return supabaseResponse
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('onboarding_step')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const step =
+    profile?.onboarding_step ||
+    user.app_metadata?.onboarding_step ||
+    'PENDING_DNA'
+
+  if (isAuthEntry) {
+    return redirectTo(request, getAppDestination(step))
+  }
+
+  if (step === 'PENDING_DNA' && isProtectedRoute && path !== '/onboarding') {
+    return redirectTo(request, '/onboarding')
+  }
+
+  if (step === 'PENDING_WARDROBE') {
+    if (path === '/onboarding' || path === '/profile' || path === '/dashboard') {
+      return redirectTo(request, '/wardrobe')
     }
 
-    // Condition C: Completed (Block from revisiting onboarding/login)
-    if (step === 'COMPLETED' && (path === '/onboarding' || path === '/login' || path === '/signup')) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/dashboard'
-      return NextResponse.redirect(url)
-    }
+    return supabaseResponse
+  }
+
+  if (step === 'COMPLETED' && path === '/onboarding') {
+    return redirectTo(request, '/wardrobe')
   }
 
   return supabaseResponse

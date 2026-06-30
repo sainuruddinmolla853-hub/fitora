@@ -14,6 +14,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>
 }) {
   const { error: errorCode, next } = await searchParams
+
   const errorMessage = errorCode
     ? ERROR_MESSAGES[errorCode] ?? errorCode
     : null
@@ -34,49 +35,31 @@ export default async function LoginPage({
           -webkit-backdrop-filter: blur(16px);
         }
 
-     .fitora-input {
-  color: #FFFCF6 !important;
-  border: none;
-  border-bottom: 1px solid rgba(214,206,193,0.2);
-  padding-bottom: 0.6rem;
-  font-family: var(--font-montserrat), sans-serif;
-  transition: border-color 400ms ease, background-color 400ms ease;
-  background: transparent !important;
-  background-color: transparent !important;
-  caret-color: #BFA06A;
-  color-scheme: dark;
-  appearance: none;
-  -webkit-appearance: none;
-  border-radius: 0;
-}
+        .fitora-input {
+          color: #FFFCF6 !important;
+          border: none;
+          border-bottom: 1px solid rgba(214,206,193,0.2);
+          padding-bottom: 0.6rem;
+          font-family: var(--font-montserrat), sans-serif;
+          transition: border-color 400ms ease, background-color 400ms ease;
+          background: transparent !important;
+          background-color: transparent !important;
+          caret-color: #BFA06A;
+          color-scheme: dark;
+          appearance: none;
+          -webkit-appearance: none;
+          border-radius: 0;
+        }
 
-.fitora-input::placeholder {
-  color: rgba(214,206,193,0.3);
-}
+        .fitora-input::placeholder {
+          color: rgba(214,206,193,0.3);
+        }
 
-.fitora-input:focus {
-  border-bottom-color: #BFA06A;
-  outline: none;
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-.fitora-input:-webkit-autofill,
-.fitora-input:-webkit-autofill:hover,
-.fitora-input:-webkit-autofill:focus,
-.fitora-input:-webkit-autofill:active {
-  -webkit-text-fill-color: #FFFCF6 !important;
-  caret-color: #BFA06A !important;
-  box-shadow: 0 0 0 1000px #171719 inset !important;
-  -webkit-box-shadow: 0 0 0 1000px #171719 inset !important;
-  border-bottom: 1px solid rgba(191,160,106,0.38) !important;
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-      .fitora-input:focus {
-         border-bottom-color: #BFA06A;
-        outline: none;
-        background: transparent !important;
+        .fitora-input:focus {
+          border-bottom-color: #BFA06A;
+          outline: none;
+          background: transparent !important;
+          background-color: transparent !important;
         }
 
         .fitora-input:-webkit-autofill,
@@ -215,7 +198,7 @@ export default async function LoginPage({
 
           <form className="mt-8 space-y-5" action={login}>
             <input type="hidden" name="authPath" value="/login" />
-            <input type="hidden" name="next" value={next ?? '/dashboard'} />
+            <input type="hidden" name="next" value={next ?? '/wardrobe'} />
 
             <div className="space-y-5">
               <div>
