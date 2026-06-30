@@ -34,23 +34,61 @@ export default async function LoginPage({
           -webkit-backdrop-filter: blur(16px);
         }
 
-        .fitora-input {
-          color: #FFFCF6;
-          border: none;
-          border-bottom: 1px solid rgba(214,206,193,0.2);
-          padding-bottom: 0.6rem;
-          font-family: var(--font-montserrat), sans-serif;
-          transition: border-color 400ms ease;
-          background: transparent;
+     .fitora-input {
+  color: #FFFCF6 !important;
+  border: none;
+  border-bottom: 1px solid rgba(214,206,193,0.2);
+  padding-bottom: 0.6rem;
+  font-family: var(--font-montserrat), sans-serif;
+  transition: border-color 400ms ease, background-color 400ms ease;
+  background: transparent !important;
+  background-color: transparent !important;
+  caret-color: #BFA06A;
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+
+.fitora-input::placeholder {
+  color: rgba(214,206,193,0.3);
+}
+
+.fitora-input:focus {
+  border-bottom-color: #BFA06A;
+  outline: none;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.fitora-input:-webkit-autofill,
+.fitora-input:-webkit-autofill:hover,
+.fitora-input:-webkit-autofill:focus,
+.fitora-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #FFFCF6 !important;
+  caret-color: #BFA06A !important;
+  box-shadow: 0 0 0 1000px #171719 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #171719 inset !important;
+  border-bottom: 1px solid rgba(191,160,106,0.38) !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+      .fitora-input:focus {
+         border-bottom-color: #BFA06A;
+        outline: none;
+        background: transparent !important;
         }
 
-        .fitora-input::placeholder {
-          color: rgba(214,206,193,0.3);
-        }
-
-        .fitora-input:focus {
-          border-bottom-color: #BFA06A;
-          outline: none;
+        .fitora-input:-webkit-autofill,
+        .fitora-input:-webkit-autofill:hover,
+        .fitora-input:-webkit-autofill:focus,
+        .fitora-input:-webkit-autofill:active {
+          -webkit-text-fill-color: #FFFCF6 !important;
+          caret-color: #BFA06A !important;
+          box-shadow: 0 0 0 1000px #171719 inset !important;
+          -webkit-box-shadow: 0 0 0 1000px #171719 inset !important;
+          border-bottom: 1px solid rgba(191,160,106,0.38) !important;
+          transition: background-color 9999s ease-in-out 0s;
         }
 
         .fitora-label {
@@ -127,7 +165,7 @@ export default async function LoginPage({
           <div className="fitora-ambient-orb-2 absolute rounded-full" />
         </div>
 
-        <div className="fitora-glass-card relative z-10 w-full max-w-md p-8 sm:p-10">
+        <div className="fitora-glass-card relative z-10 w-full max-w-[30rem] p-8 sm:p-10">
           <p
             className="text-center uppercase tracking-[0.25em]"
             style={{
