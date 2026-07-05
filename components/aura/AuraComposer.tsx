@@ -9,6 +9,7 @@ interface AuraComposerProps {
   onChange: (value: string) => void
   onSend: () => void
   isLoading: boolean
+  autoFocus?: boolean
 }
 
 /**
@@ -23,6 +24,7 @@ export default function AuraComposer({
   onChange,
   onSend,
   isLoading,
+  autoFocus = false,
 }: AuraComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const [isFocused, setIsFocused] = useState(false)
@@ -40,6 +42,16 @@ export default function AuraComposer({
   useEffect(() => {
     adjustHeight()
   }, [value, adjustHeight])
+
+  // Auto-focus safely on mount
+  useEffect(() => {
+    if (autoFocus && !isLoading && textareaRef.current) {
+      const timer = setTimeout(() => {
+        textareaRef.current?.focus()
+      }, 100)
+      return () => clearTimeout(timer)
+    }
+  }, [autoFocus, isLoading])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -67,17 +79,30 @@ export default function AuraComposer({
           backdropFilter: 'blur(20px)',
         }}
       >
-        {/* Camera button — disabled */}
-        <button
-          type="button"
-          disabled
-          title="Camera assistant coming next"
-          aria-label="Camera assistant coming next"
-          className="p-2.5 rounded-full transition-colors cursor-not-allowed"
-          style={{ color: 'rgba(255, 255, 255, 0.2)' }}
-        >
-          <CameraIcon size={18} />
-        </button>
+        {/* Left Utils: Camera & Mic */}
+        <div className="flex items-center gap-1 mb-1 ml-1 shrink-0">
+          <button
+            type="button"
+            disabled
+            title="Camera assistant coming next"
+            aria-label="Camera assistant coming next"
+            className="p-1.5 rounded-full cursor-not-allowed"
+            style={{ color: 'rgba(255, 255, 255, 0.2)' }}
+          >
+            <CameraIcon size={18} />
+          </button>
+          
+          <button
+            type="button"
+            disabled
+            title="Voice assistant coming next"
+            aria-label="Voice assistant coming next"
+            className="p-1.5 rounded-full cursor-not-allowed"
+            style={{ color: 'rgba(255, 255, 255, 0.2)' }}
+          >
+            <MicIcon size={18} />
+          </button>
+        </div>
 
         {/* Textarea */}
         <textarea
@@ -102,46 +127,33 @@ export default function AuraComposer({
           }}
         />
 
-        {/* Voice / Send toggle */}
-        <AnimatePresence mode="popLayout">
-          {hasText ? (
-            <motion.button
-              key="send"
-              type="button"
-              onClick={onSend}
-              disabled={isLoading}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="cursor-pointer p-2.5 rounded-full transition-all disabled:opacity-40"
-              style={{
-                background: 'linear-gradient(135deg, #CA8A04, #A16207)',
-                color: '#050505',
-                boxShadow: '0 4px 16px rgba(202, 138, 4, 0.2)',
-              }}
-              aria-label="Send message"
-            >
-              <SendIcon size={16} />
-            </motion.button>
-          ) : (
-            <motion.button
-              key="voice"
-              type="button"
-              disabled
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              title="Voice assistant coming next"
-              aria-label="Voice assistant coming next"
-              className="p-2.5 rounded-full cursor-not-allowed"
-              style={{ color: 'rgba(255, 255, 255, 0.2)', background: 'rgba(255, 255, 255, 0.04)' }}
-            >
-              <MicIcon size={16} />
-            </motion.button>
-          )}
-        </AnimatePresence>
+        {/* Right Util: Send button (visually stable) */}
+        <div className="shrink-0 mb-0.5 mr-0.5">
+          <motion.button
+            type="button"
+            onClick={onSend}
+            disabled={!hasText || isLoading}
+            initial={false}
+            animate={{
+              opacity: hasText ? 1 : 0.25,
+              scale: hasText ? 1 : 0.9,
+            }}
+            transition={{ duration: 0.2 }}
+            className={`p-2 rounded-full transition-colors ${
+              hasText ? 'cursor-pointer' : 'cursor-default'
+            }`}
+            style={{
+              background: hasText 
+                ? 'linear-gradient(135deg, #CA8A04, #A16207)' 
+                : 'rgba(255, 255, 255, 0.04)',
+              color: hasText ? '#050505' : 'rgba(255, 255, 255, 0.3)',
+              boxShadow: hasText ? '0 4px 16px rgba(202, 138, 4, 0.2)' : 'none',
+            }}
+            aria-label="Send message"
+          >
+            <SendIcon size={16} />
+          </motion.button>
+        </div>
       </div>
 
       {/* Disclaimer */}
@@ -151,7 +163,7 @@ export default function AuraComposer({
           fontFamily: 'var(--font-montserrat), sans-serif',
           fontSize: '0.62rem',
           fontWeight: 400,
-          color: 'rgba(255, 255, 255, 0.2)',
+          color: 'rgba(255, 255, 255, 0.28)',
           letterSpacing: '0.02em',
         }}
       >

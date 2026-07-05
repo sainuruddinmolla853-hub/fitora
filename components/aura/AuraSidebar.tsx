@@ -14,11 +14,13 @@ interface AuraSidebarProps {
   onNewChat: () => void
   onSelectConversation: (id: string) => void
   onModeShortcut: (mode: AuraMode) => void
+  firstName: string
 }
 
 /**
  * Left sidebar — ChatGPT-style conversation history.
- * Brand header, new chat button, mode shortcuts, conversation list.
+ * Brand header, new chat button, mode shortcuts, conversation list,
+ * and personalized private session footer.
  */
 export default function AuraSidebar({
   conversations,
@@ -28,6 +30,7 @@ export default function AuraSidebar({
   onNewChat,
   onSelectConversation,
   onModeShortcut,
+  firstName,
 }: AuraSidebarProps) {
   const [hasMounted, setHasMounted] = useState(false)
   useEffect(() => setHasMounted(true), [])
@@ -111,35 +114,39 @@ export default function AuraSidebar({
             fontFamily: 'var(--font-montserrat), sans-serif',
             fontSize: '0.52rem',
             fontWeight: 600,
-            color: 'rgba(255, 255, 255, 0.2)',
+            color: 'rgba(255, 255, 255, 0.25)',
           }}
         >
           Modes
         </p>
         <div className="space-y-0.5">
-          {AURA_MODES.filter((m) => m.available).map((mode) => (
-            <button
-              key={mode.key}
-              onClick={() => onModeShortcut(mode.key)}
-              className="cursor-pointer w-full text-left px-3 py-2 rounded-lg transition-all duration-200"
-              style={{
-                background:
-                  activeMode === mode.key
+          {AURA_MODES.filter(m => m.available).map((mode) => {
+            const isActive = activeMode === mode.key
+
+            return (
+              <button
+                key={mode.key}
+                onClick={() => onModeShortcut(mode.key)}
+                className="w-full text-left px-3 py-2 rounded-lg transition-all duration-200 cursor-pointer"
+                style={{
+                  background: isActive
                     ? 'rgba(202, 138, 4, 0.06)'
                     : 'transparent',
-                color:
-                  activeMode === mode.key
-                    ? 'rgba(202, 138, 4, 0.7)'
-                    : 'rgba(255, 255, 255, 0.35)',
-                fontFamily: 'var(--font-montserrat), sans-serif',
-                fontSize: '0.7rem',
-                fontWeight: 400,
-              }}
-              aria-label={`Switch to ${mode.label}`}
-            >
-              {mode.label}
-            </button>
-          ))}
+                  color: isActive
+                    ? 'rgba(202, 138, 4, 0.85)'
+                    : 'rgba(255, 255, 255, 0.5)',
+                  fontFamily: 'var(--font-montserrat), sans-serif',
+                  fontSize: '0.7rem',
+                  fontWeight: isActive ? 500 : 400,
+                }}
+                aria-label={mode.label}
+              >
+                <span className="flex items-center justify-between">
+                  <span>{mode.label}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
@@ -157,10 +164,10 @@ export default function AuraSidebar({
             fontFamily: 'var(--font-montserrat), sans-serif',
             fontSize: '0.52rem',
             fontWeight: 600,
-            color: 'rgba(255, 255, 255, 0.2)',
+            color: 'rgba(255, 255, 255, 0.25)',
           }}
         >
-          History
+          Aura History
         </p>
 
         {isLoadingConversations && !hasMounted ? (
@@ -174,18 +181,29 @@ export default function AuraSidebar({
             ))}
           </div>
         ) : conversations.length === 0 ? (
-          <p
-            className="px-1 py-4"
-            style={{
-              fontFamily: 'var(--font-montserrat), sans-serif',
-              fontSize: '0.7rem',
-              fontWeight: 400,
-              color: 'rgba(255, 255, 255, 0.18)',
-              lineHeight: 1.6,
-            }}
-          >
-            No Aura sessions yet
-          </p>
+          <div className="px-1 py-4 space-y-1.5">
+            <p
+              style={{
+                fontFamily: 'var(--font-montserrat), sans-serif',
+                fontSize: '0.7rem',
+                fontWeight: 500,
+                color: 'rgba(255, 255, 255, 0.5)',
+              }}
+            >
+              No Aura sessions yet
+            </p>
+            <p
+              style={{
+                fontFamily: 'var(--font-montserrat), sans-serif',
+                fontSize: '0.58rem',
+                fontWeight: 400,
+                color: 'rgba(255, 255, 255, 0.25)',
+                lineHeight: 1.5,
+              }}
+            >
+              Start a new chat to build your style history.
+            </p>
+          </div>
         ) : (
           <div className="space-y-0.5">
             {conversations.map((conv, idx) => {
@@ -215,24 +233,37 @@ export default function AuraSidebar({
                       fontSize: '0.72rem',
                       fontWeight: isActive ? 500 : 400,
                       color: isActive
-                        ? 'rgba(255, 255, 255, 0.7)'
-                        : 'rgba(255, 255, 255, 0.4)',
+                        ? 'rgba(255, 255, 255, 0.75)'
+                        : 'rgba(255, 255, 255, 0.45)',
                     }}
                   >
                     {conv.title}
                   </span>
-                  <span
-                    className="block mt-0.5"
-                    style={{
-                      fontFamily: 'var(--font-montserrat), sans-serif',
-                      fontSize: '0.58rem',
-                      fontWeight: 400,
-                      color: 'rgba(255, 255, 255, 0.15)',
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {conv.mode}
-                  </span>
+                  <div className="flex items-center justify-between mt-0.5">
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-montserrat), sans-serif',
+                        fontSize: '0.58rem',
+                        fontWeight: 400,
+                        color: 'rgba(255, 255, 255, 0.2)',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {conv.mode}
+                    </span>
+                    {conv.updated_at && (
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-montserrat), sans-serif',
+                          fontSize: '0.5rem',
+                          fontWeight: 400,
+                          color: 'rgba(255, 255, 255, 0.15)',
+                        }}
+                      >
+                        {new Date(conv.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      </span>
+                    )}
+                  </div>
                 </motion.button>
               )
             })}
@@ -240,24 +271,54 @@ export default function AuraSidebar({
         )}
       </div>
 
-      {/* Bottom privacy note */}
+      {/* Bottom — personalized private session */}
       <div
-        className="px-5 py-4 flex items-center gap-2 shrink-0"
-        style={{ borderTop: '1px solid rgba(255, 255, 255, 0.03)' }}
+        className="px-4 py-3 flex items-center gap-3 shrink-0 min-w-0"
+        style={{ borderTop: '1px solid rgba(255, 255, 255, 0.04)' }}
       >
-        <span style={{ color: 'rgba(202, 138, 4, 0.3)' }}>
-          <ShieldIcon size={11} />
-        </span>
-        <span
+        <div
+          className="flex-shrink-0 flex items-center justify-center rounded-full"
           style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.56rem',
-            fontWeight: 400,
-            color: 'rgba(255, 255, 255, 0.15)',
+            width: '28px',
+            height: '28px',
+            background: 'rgba(202, 138, 4, 0.1)',
+            border: '1px solid rgba(202, 138, 4, 0.2)',
+            color: 'rgba(202, 138, 4, 0.8)',
+            fontFamily: 'var(--font-cormorant), Georgia, serif',
+            fontSize: '0.8rem',
+            fontWeight: 500,
+            textTransform: 'uppercase',
           }}
         >
-          Private fashion intelligence
-        </span>
+          {firstName.charAt(0) || 'U'}
+        </div>
+        <div className="flex flex-col min-w-0">
+          <span
+            className="truncate block"
+            style={{
+              fontFamily: 'var(--font-montserrat), sans-serif',
+              fontSize: '0.68rem',
+              fontWeight: 500,
+              color: 'rgba(255, 255, 255, 0.7)',
+              letterSpacing: '0.01em',
+            }}
+          >
+            {firstName}
+          </span>
+          <span
+            className="flex items-center gap-1.5 truncate"
+            style={{
+              fontFamily: 'var(--font-montserrat), sans-serif',
+              fontSize: '0.55rem',
+              fontWeight: 400,
+              color: 'rgba(255, 255, 255, 0.35)',
+              letterSpacing: '0.01em',
+            }}
+          >
+            <ShieldIcon size={10} />
+            Private session
+          </span>
+        </div>
       </div>
     </div>
   )

@@ -98,7 +98,7 @@ export default function AuraMessage({ message }: { message: UIMessage }) {
                         fontSize: '0.88rem',
                         fontWeight: 300,
                         lineHeight: 1.8,
-                        color: 'rgba(255, 255, 255, 0.78)',
+                        color: 'rgba(255, 255, 255, 0.85)',
                         letterSpacing: '0.01em',
                         marginBottom: lineIdx < lines.length - 1 ? '0.35rem' : 0,
                       }}

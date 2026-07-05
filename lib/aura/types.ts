@@ -55,3 +55,9 @@ export interface AuraCapability {
   label: string
   status: 'active' | 'coming-next'
 }
+
+/** Props passed from the server page to the AuraShell client component. */
+export interface AuraShellProps {
+  displayName: string
+  firstName: string
+}

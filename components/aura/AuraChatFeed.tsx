@@ -17,13 +17,17 @@ interface AuraChatFeedProps {
   conversationTitle: string
   onInputChange: (value: string) => void
   onSend: () => void
-  onModeChange: (mode: AuraMode) => void
   onPromptSelect: (text: string) => void
+  firstName: string
 }
 
 /**
  * Center panel — the main Aura chat workspace.
- * Shows empty state or message feed + typing state + composer.
+ *
+ * Empty state: greeting, prompts, and composer are grouped together
+ * and vertically centered — composer feels like the primary action.
+ *
+ * Messages state: scrollable feed with composer pinned at bottom.
  */
 export default function AuraChatFeed({
   messages,
@@ -33,8 +37,8 @@ export default function AuraChatFeed({
   conversationTitle,
   onInputChange,
   onSend,
-  onModeChange,
   onPromptSelect,
+  firstName,
 }: AuraChatFeedProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -101,18 +105,31 @@ export default function AuraChatFeed({
         </span>
       </div>
 
-      {/* Message area / Empty state */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 min-h-0">
-        <AnimatePresence mode="wait">
-          {!hasMessages ? (
-            <AuraEmptyState
-              key="empty"
-              mode={mode}
-              onModeChange={onModeChange}
-              onPromptSelect={onPromptSelect}
+      {!hasMessages ? (
+        /* ── Empty state: vertically centered with inline composer ─── */
+        <div className="flex-1 flex flex-col justify-center px-6 py-6 min-h-0 overflow-y-auto">
+          <AuraEmptyState
+            mode={mode}
+            onPromptSelect={onPromptSelect}
+            firstName={firstName}
+          />
+
+          {/* Composer sits directly below prompts */}
+          <div className="max-w-[800px] mx-auto w-full mt-6">
+            <AuraComposer
+              value={input}
+              onChange={onInputChange}
+              onSend={onSend}
+              isLoading={isLoading}
+              autoFocus
             />
-          ) : (
-            <div key="feed" className="space-y-8 max-w-2xl mx-auto">
+          </div>
+        </div>
+      ) : (
+        /* ── Chat feed with pinned bottom composer ────────────────── */
+        <>
+          <div className="flex-1 overflow-y-auto px-6 py-6 min-h-0">
+            <div className="space-y-8 max-w-[800px] w-full mx-auto">
               {messages.map((m) => (
                 <AuraMessage key={m.id} message={m} />
               ))}
@@ -121,21 +138,20 @@ export default function AuraChatFeed({
               </AnimatePresence>
               <div ref={scrollRef} className="h-4" />
             </div>
-          )}
-        </AnimatePresence>
-      </div>
+          </div>
 
-      {/* Composer pinned at bottom */}
-      <div className="shrink-0 px-6 pb-5 pt-2">
-        <div className="max-w-2xl mx-auto">
-          <AuraComposer
-            value={input}
-            onChange={onInputChange}
-            onSend={onSend}
-            isLoading={isLoading}
-          />
-        </div>
-      </div>
+          <div className="shrink-0 px-6 pb-5 pt-2">
+            <div className="max-w-[800px] w-full mx-auto">
+              <AuraComposer
+                value={input}
+                onChange={onInputChange}
+                onSend={onSend}
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

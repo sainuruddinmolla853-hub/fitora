@@ -1,8 +1,14 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { AURA_CAPABILITIES } from '@/lib/aura/constants'
+import type { AuraMode } from '@/lib/aura/types'
+import { AURA_MODES } from '@/lib/aura/constants'
 import { ShieldIcon } from './AuraIcons'
+
+interface AuraIntelligencePanelProps {
+  mode: AuraMode
+  firstName: string
+}
 
 const cardVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -13,15 +19,29 @@ const cardVariants = {
   }),
 }
 
+const PERSONALIZATION_STEPS = [
+  { label: 'Complete StyleDNA', description: 'Define your archetype, fit, and color direction' },
+  { label: 'Upload wardrobe pieces', description: 'Give Aura context about what you own' },
+  { label: 'Ask Aura for your first style plan', description: 'Start building personalized guidance' },
+]
+
+const AURA_HELPS = [
+  'Outfit decisions',
+  'Wardrobe combinations',
+  'Style upgrade plans',
+  'Confidence and first impression styling',
+]
+
 /**
- * Right intelligence panel — shows StyleDNA, wardrobe status, goals,
- * capabilities, and privacy note as premium glass cards.
- * All data is placeholder until real fetching is wired.
+ * Right intelligence panel — shows personalization progress, current mode,
+ * capabilities overview, and privacy note as premium glass cards.
  */
-export default function AuraIntelligencePanel() {
+export default function AuraIntelligencePanel({ mode, firstName }: AuraIntelligencePanelProps) {
+  const currentMode = AURA_MODES.find((m) => m.key === mode)
+
   return (
     <div className="flex flex-col gap-4 p-5 overflow-y-auto h-full">
-      {/* ── StyleDNA Card ──────────────────────── */}
+      {/* ── Personalization Progress Card ──────────── */}
       <motion.div
         custom={0}
         initial="hidden"
@@ -42,53 +62,53 @@ export default function AuraIntelligencePanel() {
             color: 'rgba(202, 138, 4, 0.6)',
           }}
         >
-          StyleDNA
+          Personalization Progress
         </p>
-        <p
-          className="mb-4"
-          style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.78rem',
-            fontWeight: 400,
-            color: 'rgba(255, 255, 255, 0.35)',
-            lineHeight: 1.6,
-          }}
-        >
-          StyleDNA not fully loaded
-        </p>
-        <div className="space-y-2.5">
-          {[
-            { label: 'Archetype', value: 'Pending' },
-            { label: 'Fit preference', value: 'Pending' },
-            { label: 'Color direction', value: 'Pending' },
-          ].map(({ label, value }) => (
-            <div key={label} className="flex justify-between">
-              <span
+        <div className="space-y-3.5">
+          {PERSONALIZATION_STEPS.map((step, idx) => (
+            <div key={step.label} className="flex items-start gap-3">
+              {/* Step indicator — unfilled circle */}
+              <div
+                className="shrink-0 mt-0.5"
                 style={{
-                  fontFamily: 'var(--font-montserrat), sans-serif',
-                  fontSize: '0.68rem',
-                  fontWeight: 400,
-                  color: 'rgba(255, 255, 255, 0.3)',
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '50%',
+                  border: '1.5px solid rgba(202, 138, 4, 0.3)',
+                  background: 'transparent',
                 }}
-              >
-                {label}
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-montserrat), sans-serif',
-                  fontSize: '0.68rem',
-                  fontWeight: 500,
-                  color: 'rgba(255, 255, 255, 0.18)',
-                }}
-              >
-                {value}
-              </span>
+              />
+              <div>
+                <p
+                  style={{
+                    fontFamily: 'var(--font-montserrat), sans-serif',
+                    fontSize: '0.72rem',
+                    fontWeight: 500,
+                    color: 'rgba(255, 255, 255, 0.55)',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {step.label}
+                </p>
+                <p
+                  style={{
+                    fontFamily: 'var(--font-montserrat), sans-serif',
+                    fontSize: '0.62rem',
+                    fontWeight: 400,
+                    color: 'rgba(255, 255, 255, 0.25)',
+                    lineHeight: 1.5,
+                    marginTop: '2px',
+                  }}
+                >
+                  {step.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>
       </motion.div>
 
-      {/* ── Wardrobe Status Card ───────────────── */}
+      {/* ── Current Mode Card ──────────────────────── */}
       <motion.div
         custom={1}
         initial="hidden"
@@ -109,82 +129,36 @@ export default function AuraIntelligencePanel() {
             color: 'rgba(202, 138, 4, 0.6)',
           }}
         >
-          Wardrobe Intelligence
+          Current Mode
         </p>
         <p
-          className="mb-3"
           style={{
             fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.78rem',
-            fontWeight: 400,
-            color: 'rgba(255, 255, 255, 0.35)',
-            lineHeight: 1.6,
+            fontSize: '0.82rem',
+            fontWeight: 500,
+            color: 'rgba(255, 255, 255, 0.7)',
+            lineHeight: 1.4,
+            marginBottom: '6px',
           }}
         >
-          Wardrobe context pending
+          {currentMode?.label || 'Aura Stylist'}
         </p>
         <p
           style={{
             fontFamily: 'var(--font-montserrat), sans-serif',
             fontSize: '0.68rem',
             fontWeight: 400,
-            color: 'rgba(202, 138, 4, 0.4)',
+            color: 'rgba(255, 255, 255, 0.35)',
+            lineHeight: 1.6,
           }}
         >
-          Connect your wardrobe to unlock deeper guidance
+          {currentMode?.description || 'Daily outfits, color, fit, occasion advice'}
         </p>
       </motion.div>
 
-      {/* ── Active Goals Card ──────────────────── */}
+      {/* ── What Aura Can Help With ────────────────── */}
       <motion.div
         custom={2}
-        initial="hidden"
-        animate="visible"
-        variants={cardVariants}
-        className="rounded-2xl p-5"
-        style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
-        }}
-      >
-        <p
-          className="uppercase tracking-[0.15em] mb-3"
-          style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.58rem',
-            fontWeight: 600,
-            color: 'rgba(202, 138, 4, 0.6)',
-          }}
-        >
-          Active Goals
-        </p>
-        <p
-          className="mb-2"
-          style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.78rem',
-            fontWeight: 400,
-            color: 'rgba(255, 255, 255, 0.35)',
-            lineHeight: 1.6,
-          }}
-        >
-          No active style goal yet
-        </p>
-        <p
-          style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.68rem',
-            fontWeight: 400,
-            color: 'rgba(202, 138, 4, 0.4)',
-          }}
-        >
-          Ask Aura to build a 7-day plan
-        </p>
-      </motion.div>
-
-      {/* ── Capabilities Card ──────────────────── */}
-      <motion.div
-        custom={3}
         initial="hidden"
         animate="visible"
         variants={cardVariants}
@@ -203,43 +177,29 @@ export default function AuraIntelligencePanel() {
             color: 'rgba(202, 138, 4, 0.6)',
           }}
         >
-          Capabilities
+          What Aura Can Help With
         </p>
-        <div className="space-y-2">
-          {AURA_CAPABILITIES.map((cap) => (
-            <div key={cap.label} className="flex items-center justify-between">
+        <div className="space-y-2.5">
+          {AURA_HELPS.map((item) => (
+            <div key={item} className="flex items-center gap-2.5">
+              <span
+                className="inline-block shrink-0"
+                style={{
+                  width: '4px',
+                  height: '4px',
+                  borderRadius: '50%',
+                  background: 'rgba(202, 138, 4, 0.4)',
+                }}
+              />
               <span
                 style={{
                   fontFamily: 'var(--font-montserrat), sans-serif',
                   fontSize: '0.72rem',
                   fontWeight: 400,
-                  color:
-                    cap.status === 'active'
-                      ? 'rgba(255, 255, 255, 0.5)'
-                      : 'rgba(255, 255, 255, 0.2)',
+                  color: 'rgba(255, 255, 255, 0.5)',
                 }}
               >
-                {cap.label}
-              </span>
-              <span
-                className="rounded-full px-2 py-0.5"
-                style={{
-                  fontFamily: 'var(--font-montserrat), sans-serif',
-                  fontSize: '0.52rem',
-                  fontWeight: 500,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  color:
-                    cap.status === 'active'
-                      ? 'rgba(202, 138, 4, 0.7)'
-                      : 'rgba(255, 255, 255, 0.25)',
-                  background:
-                    cap.status === 'active'
-                      ? 'rgba(202, 138, 4, 0.08)'
-                      : 'rgba(255, 255, 255, 0.03)',
-                }}
-              >
-                {cap.status === 'active' ? 'Active' : 'Coming next'}
+                {item}
               </span>
             </div>
           ))}
@@ -248,14 +208,14 @@ export default function AuraIntelligencePanel() {
 
       {/* ── Privacy Card ───────────────────────── */}
       <motion.div
-        custom={4}
+        custom={3}
         initial="hidden"
         animate="visible"
         variants={cardVariants}
         className="rounded-xl px-4 py-3 flex items-start gap-2.5"
         style={{
           background: 'rgba(255, 255, 255, 0.015)',
-          border: '1px solid rgba(255, 255, 255, 0.03)',
+          border: '1px solid rgba(255, 255, 255, 0.04)',
         }}
       >
         <span style={{ color: 'rgba(202, 138, 4, 0.4)', marginTop: '1px' }}>
@@ -264,9 +224,9 @@ export default function AuraIntelligencePanel() {
         <p
           style={{
             fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.62rem',
+            fontSize: '0.64rem',
             fontWeight: 400,
-            color: 'rgba(255, 255, 255, 0.2)',
+            color: 'rgba(255, 255, 255, 0.3)',
             lineHeight: 1.6,
           }}
         >

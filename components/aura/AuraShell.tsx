@@ -3,32 +3,27 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
-import type { AuraMode, AuraConversation } from '@/lib/aura/types'
+import type { AuraMode, AuraConversation, AuraShellProps } from '@/lib/aura/types'
 import AuraSidebar from './AuraSidebar'
 import AuraChatFeed from './AuraChatFeed'
-import AuraIntelligencePanel from './AuraIntelligencePanel'
 import { MenuIcon, ChevronLeftIcon } from './AuraIcons'
 
 /**
- * AuraShell — the root orchestrator for the Aura Hub 3-panel layout.
+ * AuraShell — root orchestrator for the Aura Hub.
  *
- * Responsibilities:
- * - Manages chat state via useChat + DefaultChatTransport
- * - Manages conversation list via /api/aura/conversations
- * - Manages mode selection
- * - Provides responsive 3-panel layout (sidebar / chat / intelligence)
- * - Handles mobile sidebar toggle
+ * Layout principle:
+ * - Left sidebar for navigation/history/modes
+ * - Centered main chat workspace
+ * - No right intelligence panel in V1.x
+ *
+ * The active chat layout must stay visually consistent with the empty state.
  */
-export default function AuraShell() {
-  // ── Mode & conversation state ──────────────────────────────────────
+export default function AuraShell({ displayName, firstName }: AuraShellProps) {
   const [mode, setMode] = useState<AuraMode>('stylist')
   const [conversations, setConversations] = useState<AuraConversation[]>([])
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
   const [isLoadingConversations, setIsLoadingConversations] = useState(true)
   const [showSidebar, setShowSidebar] = useState(false)
-  const [showRightPanel, setShowRightPanel] = useState(false)
-
-  // ── Chat state ─────────────────────────────────────────────────────
   const [input, setInput] = useState('')
 
   const { messages, sendMessage, status, setMessages } = useChat({
@@ -37,16 +32,16 @@ export default function AuraShell() {
 
   const isLoading = status !== 'ready'
 
-  // ── Fetch conversations on mount ───────────────────────────────────
   const fetchConversations = useCallback(async () => {
     try {
       const res = await fetch('/api/aura/conversations')
+
       if (res.ok) {
         const data = await res.json()
         setConversations(data.conversations || [])
       }
     } catch {
-      // Conversations fetch failed — chat still works without history
+      // Conversation history can fail without breaking the chat experience.
     } finally {
       setIsLoadingConversations(false)
     }
@@ -56,9 +51,9 @@ export default function AuraShell() {
     fetchConversations()
   }, [fetchConversations])
 
-  // ── Handlers ───────────────────────────────────────────────────────
   const handleSend = useCallback(() => {
     const trimmed = input.trim()
+
     if (!trimmed || isLoading) return
 
     sendMessage({ text: trimmed })
@@ -75,21 +70,20 @@ export default function AuraShell() {
   const handleSelectConversation = useCallback(
     (id: string) => {
       setActiveConversationId(id)
-      const conv = conversations.find((c) => c.id === id)
-      if (conv) {
-        setMode(conv.mode)
+
+      const conversation = conversations.find((item) => item.id === id)
+
+      if (conversation) {
+        setMode(conversation.mode)
       }
-      // Clear local messages — full history loading comes next sprint
+
+      // Full message history loading comes in the next sprint.
       setMessages([])
       setInput('')
       setShowSidebar(false)
     },
     [conversations, setMessages]
   )
-
-  const handleModeChange = useCallback((newMode: AuraMode) => {
-    setMode(newMode)
-  }, [])
 
   const handleModeShortcut = useCallback(
     (newMode: AuraMode) => {
@@ -103,39 +97,46 @@ export default function AuraShell() {
     setInput(text)
   }, [])
 
-  // ── Active conversation title ──────────────────────────────────────
-  const activeConversation = conversations.find((c) => c.id === activeConversationId)
+  const activeConversation = conversations.find(
+    (item) => item.id === activeConversationId
+  )
+
   const conversationTitle = activeConversation?.title || 'New Aura Chat'
 
   return (
     <div
-      className="h-screen flex flex-col overflow-hidden"
+      className="h-screen overflow-hidden"
       style={{ background: '#070708', color: '#FBFBFB' }}
     >
-      {/* ── Mobile top bar ────────────────────────────────────────────── */}
+      {/* Mobile top bar */}
       <div
-        className="flex items-center justify-between px-4 py-3 lg:hidden shrink-0"
+        className="flex shrink-0 items-center justify-between px-4 py-3 lg:hidden"
         style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}
       >
         <button
           onClick={() => setShowSidebar(!showSidebar)}
-          className="cursor-pointer p-2 rounded-lg"
-          style={{ color: 'rgba(255, 255, 255, 0.5)' }}
+          className="cursor-pointer rounded-lg p-2"
+          style={{ color: 'rgba(255, 255, 255, 0.55)' }}
           aria-label="Toggle sidebar"
+          type="button"
         >
           {showSidebar ? <ChevronLeftIcon /> : <MenuIcon />}
         </button>
+
         <div className="flex items-center gap-2">
           <span
-            className="inline-block w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: '#CA8A04', boxShadow: '0 0 6px rgba(202, 138, 4, 0.5)' }}
+            className="inline-block h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor: '#CA8A04',
+              boxShadow: '0 0 6px rgba(202, 138, 4, 0.5)',
+            }}
           />
           <span
             style={{
               fontFamily: 'var(--font-cormorant), Georgia, serif',
               fontSize: '0.85rem',
               fontWeight: 500,
-              color: 'rgba(255, 255, 255, 0.5)',
+              color: 'rgba(255, 255, 255, 0.58)',
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
             }}
@@ -143,32 +144,18 @@ export default function AuraShell() {
             Aura
           </span>
         </div>
-        <button
-          onClick={() => setShowRightPanel(!showRightPanel)}
-          className="cursor-pointer p-2 rounded-lg"
-          style={{
-            fontFamily: 'var(--font-montserrat), sans-serif',
-            fontSize: '0.58rem',
-            fontWeight: 500,
-            color: 'rgba(202, 138, 4, 0.5)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-          }}
-          aria-label="Toggle intelligence panel"
-        >
-          Intel
-        </button>
+
+        <div className="h-9 w-9" aria-hidden="true" />
       </div>
 
-      {/* ── Main 3-panel layout ───────────────────────────────────────── */}
-      <div className="flex-1 flex min-h-0 relative">
-        {/* Left sidebar — hidden on mobile unless toggled */}
+      <div className="flex h-full min-h-0">
+        {/* Sidebar */}
         <div
           className={`
             ${showSidebar ? 'translate-x-0' : '-translate-x-full'}
-            lg:translate-x-0
-            fixed lg:relative inset-y-0 left-0 z-40
-            w-[280px] shrink-0 transition-transform duration-300 ease-out
+            fixed inset-y-0 left-0 z-40 w-[280px] shrink-0
+            transition-transform duration-300 ease-out
+            lg:relative lg:translate-x-0
           `}
           style={{ background: '#070708' }}
         >
@@ -180,20 +167,22 @@ export default function AuraShell() {
             onNewChat={handleNewChat}
             onSelectConversation={handleSelectConversation}
             onModeShortcut={handleModeShortcut}
+            firstName={firstName}
           />
         </div>
 
-        {/* Mobile sidebar backdrop */}
-        {showSidebar && (
-          <div
-            className="fixed inset-0 z-30 lg:hidden"
+        {showSidebar ? (
+          <button
+            className="fixed inset-0 z-30 cursor-default lg:hidden"
             style={{ background: 'rgba(0, 0, 0, 0.6)' }}
             onClick={() => setShowSidebar(false)}
+            aria-label="Close sidebar"
+            type="button"
           />
-        )}
+        ) : null}
 
-        {/* Center chat workspace */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        {/* Center workspace only */}
+        <main className="min-w-0 flex-1">
           <AuraChatFeed
             messages={messages}
             input={input}
@@ -202,35 +191,10 @@ export default function AuraShell() {
             conversationTitle={conversationTitle}
             onInputChange={setInput}
             onSend={handleSend}
-            onModeChange={handleModeChange}
             onPromptSelect={handlePromptSelect}
+            firstName={firstName}
           />
-        </div>
-
-        {/* Right intelligence panel — hidden on mobile unless toggled */}
-        <div
-          className={`
-            ${showRightPanel ? 'translate-x-0' : 'translate-x-full'}
-            xl:translate-x-0
-            fixed xl:relative inset-y-0 right-0 z-40
-            w-[320px] shrink-0 transition-transform duration-300 ease-out
-          `}
-          style={{
-            background: '#070708',
-            borderLeft: '1px solid rgba(255, 255, 255, 0.04)',
-          }}
-        >
-          <AuraIntelligencePanel />
-        </div>
-
-        {/* Mobile right panel backdrop */}
-        {showRightPanel && (
-          <div
-            className="fixed inset-0 z-30 xl:hidden"
-            style={{ background: 'rgba(0, 0, 0, 0.6)' }}
-            onClick={() => setShowRightPanel(false)}
-          />
-        )}
+        </main>
       </div>
     </div>
   )
