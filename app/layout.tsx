@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Cormorant, Montserrat } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -20,6 +19,20 @@ export const metadata: Metadata = {
   description: "Luxury AI virtual try-on experience for modern fashion shopping.",
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('fitora-theme');
+    var isDark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -31,22 +44,13 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${montserrat.variable} ${cormorant.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          id="fitora-theme-init"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
-        <Script id="fitora-theme-init" strategy="beforeInteractive">
-          {`
-            (function() {
-              try {
-                var stored = localStorage.getItem('fitora-theme');
-                var isDark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                if (isDark) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (e) {}
-            })();
-          `}
-        </Script>
         {children}
       </body>
     </html>

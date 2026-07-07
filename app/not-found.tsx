@@ -10,18 +10,20 @@ export default function NotFoundPage() {
   const router = useRouter()
   const pathname = usePathname()
 
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'dark'
-    const stored = localStorage.getItem('fitora_theme')
-    return stored === 'light' ? 'light' : 'dark'
-  })
-
-  const [referrer] = useState<string | null>(() => {
-    if (typeof document === 'undefined') return null
-    return document.referrer || null
-  })
+  const [theme, setTheme] = useState<Theme>('dark')
+  const [referrer, setReferrer] = useState<string | null>(null)
   const attemptUrl = pathname || null
 
+  // Hydrate theme and referrer client-side only to avoid mismatch
+  useEffect(() => {
+    const stored = localStorage.getItem('fitora_theme')
+    if (stored === 'light') {
+      setTheme('light')
+    }
+    setReferrer(document.referrer || null)
+  }, [])
+
+  // Persist theme changes
   useEffect(() => {
     localStorage.setItem('fitora_theme', theme)
   }, [theme])
@@ -58,10 +60,10 @@ export default function NotFoundPage() {
           <button
             type="button"
             onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border ${palette.ghost}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border text-sm ${palette.ghost} cursor-pointer`}
             aria-label="Toggle theme"
           >
-            {theme === 'dark' ? '☾' : '☀'}
+            {theme === 'dark' ? '\u263E' : '\u2600'}
           </button>
         </div>
       </header>
@@ -97,28 +99,28 @@ export default function NotFoundPage() {
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950"
+            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
           >
             Go to Home
           </button>
           <button
             type="button"
             onClick={() => router.push('/tryon')}
-            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950"
+            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
           >
             Try-On Studio
           </button>
           <button
             type="button"
             onClick={() => router.push('/pricing')}
-            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950"
+            className="h-12 rounded-full bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
           >
             View Pricing
           </button>
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className={`h-12 rounded-full border px-4 text-sm ${palette.ghost}`}
+            className={`h-12 rounded-full border px-4 text-sm cursor-pointer ${palette.ghost}`}
           >
             Back to Dashboard
           </button>
