@@ -6,7 +6,7 @@ import { updateSession } from '@/lib/supabase/middleware'
  * 
  * Intercepts requests to refresh Supabase Auth sessions and enforce route protection.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   return await updateSession(request)
 }
 
