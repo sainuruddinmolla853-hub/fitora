@@ -61,3 +61,23 @@ export interface AuraShellProps {
   displayName: string
   firstName: string
 }
+
+/** Intent for a pending visual attachment. */
+export type AuraAttachmentIntent =
+  | 'wardrobe_item'
+  | 'outfit_photo'
+  | 'inspiration_image'
+
+/** A pending attachment held in client state before upload. */
+export interface AuraPendingAttachment {
+  id: string
+  intent: AuraAttachmentIntent
+  file: File
+  fileName: string
+  mimeType: string
+  sizeBytes: number
+  lastModified: number
+  previewUrl: string
+  status: 'selected' | 'uploading' | 'uploaded' | 'failed'
+  error?: string
+}

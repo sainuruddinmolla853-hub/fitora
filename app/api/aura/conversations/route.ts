@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { AURA_MODES } from '@/lib/aura/constants'
 
-/**
- * GET /api/aura/conversations
- * Returns the authenticated user's Aura conversations ordered by most recent.
- */
 export async function GET() {
   try {
     const supabase = await createClient()
@@ -33,10 +30,6 @@ export async function GET() {
   }
 }
 
-/**
- * POST /api/aura/conversations
- * Creates a new Aura conversation for the authenticated user.
- */
 export async function POST(req: Request) {
   try {
     const supabase = await createClient()
@@ -51,8 +44,17 @@ export async function POST(req: Request) {
 
     try {
       const body = await req.json()
-      if (body.title && typeof body.title === 'string') title = body.title.slice(0, 200)
-      if (body.mode && typeof body.mode === 'string') mode = body.mode
+      if (body.title && typeof body.title === 'string') {
+        const trimmed = body.title.slice(0, 200).trim()
+        if (trimmed) {
+          title = trimmed
+        }
+      }
+      if (body.mode && typeof body.mode === 'string') {
+        if (AURA_MODES.some((m) => m.key === body.mode)) {
+          mode = body.mode
+        }
+      }
     } catch {
       // Empty body is fine — use defaults
     }

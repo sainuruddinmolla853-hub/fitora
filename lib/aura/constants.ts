@@ -39,22 +39,22 @@ export const AURA_MODES: AuraModeConfig[] = [
 
 export const SUGGESTED_PROMPTS: Record<AuraMode, AuraSuggestedPrompt[]> = {
   stylist: [
-    { text: 'Build my best outfit from basics', mode: 'stylist' },
     { text: 'What should I wear for a first impression?', mode: 'stylist' },
+    { text: 'Build an outfit from my wardrobe', mode: 'stylist' },
     { text: 'Make my style look more premium', mode: 'stylist' },
   ],
   wardrobe: [
-    { text: 'Help me combine my wardrobe better', mode: 'wardrobe' },
-    { text: 'Find the missing pieces in my wardrobe', mode: 'wardrobe' },
-    { text: 'Create outfits from simple basics', mode: 'wardrobe' },
+    { text: 'Find the biggest gap in my wardrobe', mode: 'wardrobe' },
+    { text: 'Explain my StyleDNA', mode: 'wardrobe' },
+    { text: 'Build an outfit from my wardrobe', mode: 'wardrobe' },
   ],
   planner: [
-    { text: 'Create a 7-day style upgrade plan', mode: 'planner' },
+    { text: 'Plan outfits for the next seven days', mode: 'planner' },
     { text: 'Build my 30-day glow-up roadmap', mode: 'planner' },
-    { text: 'Plan my outfits for this week', mode: 'planner' },
+    { text: 'Find the biggest gap in my wardrobe', mode: 'planner' },
   ],
   confidence: [
-    { text: 'Make me look more confident', mode: 'confidence' },
+    { text: 'Explain my StyleDNA', mode: 'confidence' },
     { text: 'Help me look mature and premium', mode: 'confidence' },
     { text: 'Improve my first impression style', mode: 'confidence' },
   ],

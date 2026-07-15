@@ -2,13 +2,22 @@
 
 import { motion } from 'framer-motion'
 import type { UIMessage } from 'ai'
+import { AuraRecommendationCard } from './AuraRecommendationCard'
+
+/**
+ * Strips markdown bold markers from display text.
+ */
+function stripMarkdown(text: string): string {
+  return text.replace(/\*\*([^*]+)\*\*/g, '$1');
+}
 
 /**
  * Renders a single message in the Aura chat feed.
  * User messages: right-aligned with subtle card.
  * Assistant messages: left-aligned with AURA label and gold dot.
  *
- * Supports paragraphs via double-newline splitting — no heavy markdown library.
+ * Supports structured markdown for recommendations.
+ * Strips raw markdown from plain text responses.
  */
 export default function AuraMessage({ message }: { message: UIMessage }) {
   const isUser = message.role === 'user'
@@ -20,7 +29,10 @@ export default function AuraMessage({ message }: { message: UIMessage }) {
 
   if (!textContent) return null
 
-  // Split into paragraphs for readable rendering
+  // Check if it's an assistant message with structured headers
+  const isStructured = !isUser && textContent.includes('### ')
+
+  // Split into paragraphs for standard readable rendering (if not structured)
   const paragraphs = textContent.split(/\n\n+/).filter(Boolean)
 
   return (
@@ -66,7 +78,7 @@ export default function AuraMessage({ message }: { message: UIMessage }) {
         </div>
       ) : (
         /* ── Assistant message ─────────────────────────── */
-        <div className="max-w-[90%] md:max-w-[80%]">
+        <div className="max-w-[100%] md:max-w-[90%]">
           <span
             className="flex items-center gap-2 uppercase tracking-[0.18em] mb-3"
             style={{
@@ -84,32 +96,61 @@ export default function AuraMessage({ message }: { message: UIMessage }) {
             />
             AURA
           </span>
-          <div className="space-y-4">
-            {paragraphs.map((paragraph, idx) => {
-              // Render numbered items and bullet-like lines with better spacing
-              const lines = paragraph.split('\n')
-              return (
-                <div key={idx}>
-                  {lines.map((line, lineIdx) => (
-                    <p
-                      key={lineIdx}
-                      style={{
-                        fontFamily: 'var(--font-montserrat), sans-serif',
-                        fontSize: '0.88rem',
-                        fontWeight: 300,
-                        lineHeight: 1.8,
-                        color: 'rgba(255, 255, 255, 0.85)',
-                        letterSpacing: '0.01em',
-                        marginBottom: lineIdx < lines.length - 1 ? '0.35rem' : 0,
-                      }}
-                    >
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              )
-            })}
-          </div>
+
+          {isStructured ? (
+            <AuraRecommendationCard text={textContent} />
+          ) : (
+            <div className="space-y-4">
+              {paragraphs.map((paragraph, idx) => {
+                const lines = paragraph.split('\n')
+                return (
+                  <div key={idx}>
+                    {lines.map((line, lineIdx) => {
+                      if (!line.trim()) return null;
+                      const cleaned = stripMarkdown(line);
+
+                      // Handle bullet lines
+                      if (line.startsWith('- ') || line.startsWith('* ')) {
+                        return (
+                          <div key={lineIdx} className="flex gap-2 items-baseline" style={{ marginBottom: '0.25rem' }}>
+                            <span style={{ color: 'rgba(255, 255, 255, 0.25)', flexShrink: 0 }}>•</span>
+                            <span
+                              style={{
+                                fontFamily: 'var(--font-montserrat), sans-serif',
+                                fontSize: '0.88rem',
+                                fontWeight: 300,
+                                lineHeight: 1.8,
+                                color: 'rgba(255, 255, 255, 0.85)',
+                              }}
+                            >
+                              {stripMarkdown(line.replace(/^[-*]\s+/, ''))}
+                            </span>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <p
+                          key={lineIdx}
+                          style={{
+                            fontFamily: 'var(--font-montserrat), sans-serif',
+                            fontSize: '0.88rem',
+                            fontWeight: 300,
+                            lineHeight: 1.8,
+                            color: 'rgba(255, 255, 255, 0.85)',
+                            letterSpacing: '0.01em',
+                            marginBottom: lineIdx < lines.length - 1 ? '0.35rem' : 0,
+                          }}
+                        >
+                          {cleaned}
+                        </p>
+                      );
+                    })}
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       )}
     </motion.div>

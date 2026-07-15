@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import Link from 'next/link'
 import type { AuraMode, AuraConversation } from '@/lib/aura/types'
 import { AURA_MODES } from '@/lib/aura/constants'
-import { PlusIcon, ShieldIcon } from './AuraIcons'
+import { PlusIcon, ShieldIcon, ChevronLeftIcon } from './AuraIcons'
 
 interface AuraSidebarProps {
   conversations: AuraConversation[]
@@ -33,7 +34,10 @@ export default function AuraSidebar({
   firstName,
 }: AuraSidebarProps) {
   const [hasMounted, setHasMounted] = useState(false)
-  useEffect(() => setHasMounted(true), [])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasMounted(true)
+  }, [])
 
   return (
     <div
@@ -45,7 +49,8 @@ export default function AuraSidebar({
     >
       {/* Brand header */}
       <div className="px-5 pt-5 pb-4">
-        <div className="flex items-center gap-2.5 mb-1">
+        <Link href="/dashboard" className="flex items-center gap-2.5 mb-1 hover:opacity-80 transition-opacity">
+          <ChevronLeftIcon size={14} />
           <span
             className="inline-block w-1.5 h-1.5 rounded-full"
             style={{ backgroundColor: '#CA8A04', boxShadow: '0 0 8px rgba(202, 138, 4, 0.6)' }}
@@ -62,7 +67,7 @@ export default function AuraSidebar({
           >
             Fitora
           </span>
-        </div>
+        </Link>
         <p
           style={{
             fontFamily: 'var(--font-montserrat), sans-serif',
@@ -81,6 +86,7 @@ export default function AuraSidebar({
       <div className="px-4 mb-4">
         <button
           onClick={onNewChat}
+          type="button"
           className="cursor-pointer w-full flex items-center justify-center gap-2 rounded-xl py-2.5 transition-all duration-300"
           style={{
             background: 'rgba(202, 138, 4, 0.06)',
@@ -125,6 +131,7 @@ export default function AuraSidebar({
 
             return (
               <button
+                type="button"
                 key={mode.key}
                 onClick={() => onModeShortcut(mode.key)}
                 className="w-full text-left px-3 py-2 rounded-lg transition-all duration-200 cursor-pointer"
@@ -170,7 +177,7 @@ export default function AuraSidebar({
           Aura History
         </p>
 
-        {isLoadingConversations && !hasMounted ? (
+        {isLoadingConversations ? (
           <div className="space-y-2 px-1">
             {[1, 2, 3].map((i) => (
               <div
@@ -210,6 +217,7 @@ export default function AuraSidebar({
               const isActive = conv.id === activeConversationId
               return (
                 <motion.button
+                  type="button"
                   key={conv.id}
                   initial={hasMounted ? false : { opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -225,6 +233,7 @@ export default function AuraSidebar({
                       : '2px solid transparent',
                   }}
                   aria-label={`Open conversation: ${conv.title}`}
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <span
                     className="block truncate"
@@ -272,8 +281,9 @@ export default function AuraSidebar({
       </div>
 
       {/* Bottom — personalized private session */}
-      <div
-        className="px-4 py-3 flex items-center gap-3 shrink-0 min-w-0"
+      <Link
+        href="/profile"
+        className="px-4 py-3 flex items-center gap-3 shrink-0 min-w-0 cursor-pointer hover:bg-white/5 transition-colors"
         style={{ borderTop: '1px solid rgba(255, 255, 255, 0.04)' }}
       >
         <div
@@ -319,7 +329,7 @@ export default function AuraSidebar({
             Private session
           </span>
         </div>
-      </div>
+      </Link>
     </div>
   )
 }

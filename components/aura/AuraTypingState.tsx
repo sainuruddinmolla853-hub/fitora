@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
  * Premium typing/thinking indicator shown while Aura is synthesizing a response.
  * Gold pulsing dot + animated shimmer line.
  */
-export default function AuraTypingState() {
+export default function AuraTypingState({ statusText = "Aura is thinking" }: { statusText?: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -30,7 +30,7 @@ export default function AuraTypingState() {
           animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
         />
-        Aura is synthesizing
+        {statusText}
       </span>
 
       {/* Shimmer line */}
