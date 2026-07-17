@@ -49,7 +49,13 @@ function logContextSafely(evidence: AuraEvidence, taskHint: string) {
 function buildContextPromptSection(context: {
   profile: { displayName?: string };
   styleDNA?: Record<string, unknown>;
-  wardrobeSummary?: { itemCount: number; categories: Record<string, number>; dominantColors: string[]; availableItems: unknown[] };
+  wardrobeSummary?: {
+    itemCount: number;
+    categories: Record<string, number>;
+    dominantColors: string[];
+    laundryOnly?: boolean;
+    availableItems: unknown[];
+  };
   evidence: AuraEvidence;
 }): string {
   let section = '\n\n--- USER CONTEXT (USE AS EVIDENCE, DO NOT EXPOSE RAW DATA) ---\n';
@@ -98,7 +104,11 @@ function buildContextPromptSection(context: {
     section += `Categories: ${JSON.stringify(context.wardrobeSummary.categories)}\n`;
     section += `Dominant colors: ${context.wardrobeSummary.dominantColors.join(', ')}\n`;
     section += `Items: ${JSON.stringify(context.wardrobeSummary.availableItems)}\n`;
-    section += `IMPORTANT: Build outfits using ONLY items listed above. Do not invent owned items.\n`;
+    if (context.wardrobeSummary.laundryOnly) {
+      section += `IMPORTANT: All listed wardrobe items are marked as laundry. Say "I found saved wardrobe items, but they are currently marked as in laundry." Do not treat them as currently available.\n`;
+    } else {
+      section += `IMPORTANT: Build outfits using ONLY items listed above with status "available". Do not treat laundry items as currently wearable. Do not invent owned items.\n`;
+    }
   } else if (context.evidence.wardrobeAvailable && context.evidence.wardrobeItemCount === 0) {
     section += `Wardrobe: Queried successfully but ZERO items found. Say "I checked your saved wardrobe, but no usable items are currently stored." Do NOT say "unknown".\n`;
   } else if (context.evidence.wardrobeAvailable === false && context.evidence.contextBasis !== 'general') {

@@ -1,0 +1,5 @@
+[storage.buckets.wardrobe-uploads]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]
+ 

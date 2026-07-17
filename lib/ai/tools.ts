@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { WARDROBE_CATEGORIES } from '@/lib/wardrobe/constants';
 
 /**
  * AURA AI Tools Dictionary
@@ -37,21 +38,26 @@ export const auraTools = {
   search_wardrobe: {
     description: 'Search the user\'s digital wardrobe to see what clothes they own. Use ONLY when the user explicitly asks to use owned clothes, asks if they own a suitable item, or requests a wardrobe gap analysis. Do not call this for general styling advice.',
     inputSchema: z.object({
-      category: z.string().optional().describe('Filter by category (e.g., top, bottom, outerwear, shoes, accessory)'),
+      category: z.enum(WARDROBE_CATEGORIES).optional().describe('Filter by category'),
       color: z.string().optional().describe('Filter by color'),
-      style: z.string().optional().describe('Filter by style tag (e.g., casual, formal)'),
+      occasion: z.string().optional().describe('Filter by occasion tag (e.g., casual, work, formal)'),
       limit: z.number().optional().default(10).describe('Max items to return'),
     }),
-    execute: async ({ category, color, style, limit }: { category?: string, color?: string, style?: string, limit: number }) => {
+    execute: async ({ category, color, occasion, limit }: { category?: string, color?: string, occasion?: string, limit: number }) => {
       const supabase = await createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return { error: 'Unauthorized' };
 
-      let query = supabase.from('wardrobe_items').select('id, name, category, color, material, style, fit, season').eq('user_id', user.id);
+      let query = supabase
+        .from('wardrobe_items')
+        .select('id, name, category, color, fit, season, occasions, status')
+        .eq('user_id', user.id)
+        .eq('verification_status', 'user_confirmed')
+        .eq('status', 'available');
       
       if (category) query = query.eq('category', category);
       if (color) query = query.ilike('color', `%${color}%`);
-      if (style) query = query.contains('style', [style]); // assuming style is an array
+      if (occasion) query = query.contains('occasions', [occasion]);
       
       const { data } = await query.limit(limit);
       

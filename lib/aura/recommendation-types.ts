@@ -21,6 +21,8 @@ export type AuraEvidence = {
   wardrobeUsed: boolean;
   verifiedFields: string[];
   wardrobeItemCount: number;
+  verifiedOwnedItemCount?: number;
+  laundryItemCount?: number;
   contextBasis:
     | 'general'
     | 'style_dna'
@@ -52,16 +54,16 @@ export type AuraUserContext = {
     itemCount: number;
     categories: Record<string, number>;
     dominantColors: string[];
+    laundryOnly?: boolean;
     availableItems: Array<{
       id: string;
-      name?: string;
-      category?: string;
-      color?: string;
-      material?: string;
-      style?: string;
-      fit?: string;
-      season?: string;
-      occasion?: string[];
+      name: string;
+      category: string;
+      primaryColor: string;
+      fit: string | null;
+      seasons: string[];
+      occasions: string[];
+      status: 'available' | 'laundry';
     }>;
   };
   evidence: AuraEvidence;

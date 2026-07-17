@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import type { AuraUserContext, AuraEvidence } from './recommendation-types';
+import { listAuraWardrobeContextForCurrentUser } from '@/lib/wardrobe/service';
 
 // ─── Deterministic intent triggers ───────────────────────────────
 
@@ -167,19 +168,15 @@ export async function buildAuraContext(
     }
   }
 
-  // ── Fetch wardrobe when explicitly requested ───────────────────
   if (wantsWardrobe) {
-    const { data: wardrobeData, error: wError } = await supabase
-      .from('wardrobe_items')
-      .select('id, name, category, color, material, style, fit, season')
-      .eq('user_id', user.id)
-      .limit(50);
-
-    if (!wError) {
+    try {
+      const { availableItems: wardrobeData, laundryOnly, verifiedOwnedItemCount, laundryItemCount } = await listAuraWardrobeContextForCurrentUser(50);
       evidence.wardrobeAvailable = true;
-      evidence.wardrobeItemCount = wardrobeData?.length ?? 0;
+      evidence.wardrobeItemCount = wardrobeData.length;
+      evidence.verifiedOwnedItemCount = verifiedOwnedItemCount;
+      evidence.laundryItemCount = laundryItemCount;
 
-      if (wardrobeData && wardrobeData.length > 0) {
+      if (wardrobeData.length > 0) {
         evidence.wardrobeUsed = true;
 
         const categories: Record<string, number> = {};
@@ -189,8 +186,8 @@ export async function buildAuraContext(
           if (item.category) {
             categories[item.category] = (categories[item.category] || 0) + 1;
           }
-          if (item.color) {
-            colorCounts[item.color] = (colorCounts[item.color] || 0) + 1;
+          if (item.primaryColor) {
+            colorCounts[item.primaryColor] = (colorCounts[item.primaryColor] || 0) + 1;
           }
         });
 
@@ -203,11 +200,12 @@ export async function buildAuraContext(
           itemCount: wardrobeData.length,
           categories,
           dominantColors,
+          laundryOnly,
           availableItems: wardrobeData,
         };
       }
       // wardrobeData is empty: evidence.wardrobeAvailable=true, wardrobeItemCount=0, wardrobeUsed=false
-    } else {
+    } catch {
       evidence.wardrobeAvailable = false;
     }
   }

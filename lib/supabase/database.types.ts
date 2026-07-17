@@ -127,14 +127,20 @@ export interface Database {
           name: string | null
           category: string
           subcategory: string | null
-          image_url: string
+          image_url: string | null
           color: string | null
+          secondary_colors: string[]
           material: string | null
           size: string | null
           brand: string | null
           season: string[] | null
+          occasions: string[]
           style: string[] | null
           fit: string | null
+          status: string
+          source: string
+          verification_status: string
+          notes: string | null
           is_favorite: boolean | null
           created_at: string | null
           updated_at: string | null
@@ -145,14 +151,20 @@ export interface Database {
           name?: string | null
           category: string
           subcategory?: string | null
-          image_url: string
+          image_url?: string | null
           color?: string | null
+          secondary_colors?: string[]
           material?: string | null
           size?: string | null
           brand?: string | null
           season?: string[] | null
+          occasions?: string[]
           style?: string[] | null
           fit?: string | null
+          status?: string
+          source?: string
+          verification_status?: string
+          notes?: string | null
           is_favorite?: boolean | null
           created_at?: string | null
           updated_at?: string | null
@@ -163,14 +175,20 @@ export interface Database {
           name?: string | null
           category?: string
           subcategory?: string | null
-          image_url?: string
+          image_url?: string | null
           color?: string | null
+          secondary_colors?: string[]
           material?: string | null
           size?: string | null
           brand?: string | null
           season?: string[] | null
+          occasions?: string[]
           style?: string[] | null
           fit?: string | null
+          status?: string
+          source?: string
+          verification_status?: string
+          notes?: string | null
           is_favorite?: boolean | null
           created_at?: string | null
           updated_at?: string | null
